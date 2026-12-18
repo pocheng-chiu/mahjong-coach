@@ -76,42 +76,40 @@ const AU = {
       if (v) u.voice = v; speechSynthesis.speak(u);
     } catch (e) { }
   },
-  // ---- 背景音樂：輕快跳躍的遊戲風（126 BPM，C 大調，馬林巴旋律＋彈跳貝斯＋輕鼓點）----
+  // ---- 背景音樂：俄羅斯民謠〈Korobeiniki〉（俄羅斯方塊主題曲，公有領域），8-bit 方波＋三角波貝斯 ----
   musicStart() {
     this.init(); if (!this.ctx || this.bgTimer) return;
     if (this.ctx.state === 'suspended') this.ctx.resume();
-    const N = { E4: 329.63, G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F4: 349.23, G5: 783.99, A5: 880, B5: 987.77 }, _ = 0;
-    const bars = [
-      { root: 130.81, ch: [261.63, 329.63, 392], mel: [N.E5, _, N.G5, N.E5, N.C5, _, N.D5, N.E5] },
-      { root: 110, ch: [220, 261.63, 329.63], mel: [N.C5, _, N.E5, N.C5, N.A4, _, N.B4, N.C5] },
-      { root: 87.31, ch: [220, 261.63, 349.23], mel: [N.A4, N.C5, _, N.A4, N.F4, _, N.A4, N.C5] },
-      { root: 98, ch: [246.94, 293.66, 392], mel: [N.B4, _, N.D5, N.B4, N.G4, _, N.B4, N.D5] },
-      { root: 130.81, ch: [261.63, 329.63, 392], mel: [N.G5, _, N.E5, N.G5, N.C5, N.E5, _, N.G5] },
-      { root: 110, ch: [220, 261.63, 329.63], mel: [N.A5, _, N.E5, N.A5, N.C5, N.E5, _, N.C5] },
-      { root: 87.31, ch: [220, 261.63, 349.23], mel: [N.A4, _, N.C5, N.F4 * 2, N.E5, _, N.C5, N.A4] },
-      { root: 98, ch: [246.94, 293.66, 392], mel: [N.D5, _, N.B4, N.D5, N.G5, N.D5, N.B4, _] }];
-    const step = 60 / 126 / 2;
-    this.bgNext = this.ctx.currentTime + .15; this.bgStep = 0;
-    const M = { music: 1, dest: this.mus };
+    const A4 = 440, B4 = 493.88, C5 = 523.25, D5 = 587.33, E5 = 659.25, F5 = 698.46, G5 = 783.99, A5 = 880, R = 0;
+    const lead = [
+      [E5, 1], [B4, .5], [C5, .5], [D5, 1], [C5, .5], [B4, .5],
+      [A4, 1], [A4, .5], [C5, .5], [E5, 1], [D5, .5], [C5, .5],
+      [B4, 1.5], [C5, .5], [D5, 1], [E5, 1],
+      [C5, 1], [A4, 1], [A4, 1], [R, 1],
+      [R, .5], [D5, 1], [F5, .5], [A5, 1], [G5, .5], [F5, .5],
+      [E5, 1.5], [C5, .5], [E5, 1], [D5, .5], [C5, .5],
+      [B4, 1], [B4, .5], [C5, .5], [D5, 1], [E5, 1],
+      [C5, 1], [A4, 1], [A4, 1], [R, 1]];
+    // 每小節（4 拍）的低音：[根音, 五度音]
+    const bassBars = [[110, 164.81], [110, 164.81], [82.41, 123.47], [110, 164.81], [146.83, 220], [130.81, 196], [82.41, 123.47], [110, 164.81]];
+    const ev = []; let b = 0;
+    for (const [f, d] of lead) { if (f) ev.push({ b, f, d, k: 'l' }); b += d; }
+    const L = b;                                   // 一輪的拍數（32 拍）
+    bassBars.forEach(([r, f5], bar) => { for (let i = 0; i < 8; i++) { ev.push({ b: bar * 4 + i * .5, f: i % 2 ? f5 : r, d: .45, k: 'b' }); if (i % 2) ev.push({ b: bar * 4 + i * .5, k: 'h' }); } });
+    ev.sort((x, y) => x.b - y.b);
+    const beat = 60 / 150, M = { music: 1, dest: this.mus };
+    this.bgI = 0; this.bgLoop = 0; this.bgT0 = this.ctx.currentTime + .2;
     this.bgTimer = setInterval(() => {
       if (!this.ctx) return;
-      while (this.bgNext < this.ctx.currentTime + .5) {
-        const s = this.bgStep++, bar = bars[(s / 8 | 0) % 8], k = s % 8;
-        const t0 = this.bgNext - this.ctx.currentTime + (k % 2 ? .035 : 0);   // 輕微搖擺感
-        // 鼓
-        if (k === 0 || k === 4) { this.tone(150, .16, { ...M, vol: .55, slide: 42, t0 }); }
-        if (k === 2 || k === 6) { this.noise(.1, { music: 1, dest: this.mus, f: 2200, q: .6, vol: .22, t0 }); this.tone(190, .06, { ...M, type: 'triangle', vol: .12, t0 }); }
-        this.noise(.04, { music: 1, dest: this.mus, type: 'highpass', f: 7000, vol: k % 2 ? .1 : .05, t0 });
-        // 彈跳貝斯
-        if (k === 0) this.tone(bar.root, .26, { ...M, type: 'triangle', vol: .34, t0 });
-        if (k === 3) this.tone(bar.root * 2, .14, { ...M, type: 'triangle', vol: .24, t0 });
-        if (k === 4) this.tone(bar.root * 1.5, .22, { ...M, type: 'triangle', vol: .28, t0 });
-        if (k === 7) this.tone(bar.root * 2, .12, { ...M, type: 'triangle', vol: .2, t0 });
-        // 和弦短音（反拍）
-        if (k === 2 || k === 6) bar.ch.forEach(f => this.tone(f, .13, { ...M, type: 'square', vol: .028, lp: 1800, t0 }));
-        // 馬林巴旋律
-        const f = bar.mel[k]; if (f) { this.tone(f, .3, { ...M, type: 'sine', vol: .2, attack: .002, t0, rev: true }); this.tone(f * 4, .06, { ...M, type: 'sine', vol: .04, t0 }); }
-        this.bgNext += step;
+      for (; ;) {
+        const e = ev[this.bgI], t = this.bgT0 + (this.bgLoop * L + e.b) * beat, d0 = t - this.ctx.currentTime;
+        if (d0 > .5) break;
+        if (d0 > -.2) {
+          if (e.k === 'l') this.tone(e.f, e.d * beat * .92, { ...M, type: 'square', vol: .1, attack: .003, lp: 3500, t0: Math.max(0, d0) });
+          else if (e.k === 'b') this.tone(e.f, e.d * beat, { ...M, type: 'triangle', vol: .3, t0: Math.max(0, d0) });
+          else this.noise(.03, { music: 1, dest: this.mus, type: 'highpass', f: 8000, vol: .06, t0: Math.max(0, d0) });
+        }
+        if (++this.bgI >= ev.length) { this.bgI = 0; this.bgLoop++; }
       }
     }, 100);
   },
