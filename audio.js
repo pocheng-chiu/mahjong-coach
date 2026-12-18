@@ -64,11 +64,13 @@ const AU = {
   lose() { [392, 349, 311, 262].forEach((f, i) => this.tone(f, .4, { type: 'triangle', vol: .13, t0: i * .16, slide: f * .97, rev: true })); },
   call() { this.gong(330, .12); this.tone(880, .18, { type: 'square', vol: .06, lp: 2000 }); },
   // ---- 語音 ----
-  say(text, rate = 1.05) {
+  say(text, rate = .92) {
     if (!this.voiceOn || !window.speechSynthesis) return;
+    // 「條」單獨念不清楚，改成「條子」；「筒」同理
+    text = text.replace(/([一二三四五六七八九])條/g, '$1條子').replace(/([一二三四五六七八九])筒/g, '$1筒子');
     try {
       speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-TW'; u.rate = rate; u.pitch = 1.05;
+      const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-TW'; u.rate = rate; u.pitch = 1; u.volume = 1;
       const vs = speechSynthesis.getVoices(); const v = vs.find(v => /zh[-_]TW/i.test(v.lang)) || vs.find(v => /zh/i.test(v.lang));
       if (v) u.voice = v; speechSynthesis.speak(u);
     } catch (e) { }

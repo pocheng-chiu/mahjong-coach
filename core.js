@@ -93,13 +93,13 @@ function toast(msg) { const w = $('#toast'), d = document.createElement('div'); 
 
 /* ---------- 進度（localStorage） ---------- */
 const STAGES = [
-  { id: 's1', no: 1, icon: '🀄', name: '認識牌', desc: '144 張牌一次搞懂：萬、筒、條、風、三元、花', time: '5 分鐘', keys: ['find', 'listen'] },
-  { id: 's2', no: 2, icon: '🤝', name: '順子・刻子・吃碰槓', desc: '麻將的基本積木，還有什麼時候能喊「碰」', time: '6 分鐘', keys: ['quiz'] },
-  { id: 's3', no: 3, icon: '🎯', name: '胡牌與聽牌', desc: '5 組＋1 對、拆牌、看出自己聽什麼', time: '8 分鐘', keys: ['split', 'wait', 'judge'] },
-  { id: 's4', no: 4, icon: '🧮', name: '算台數', desc: '門清、自摸、碰碰胡、清一色… 一眼算出幾台', time: '8 分鐘', keys: ['tai'] },
-  { id: 's5', no: 5, icon: '💰', name: '算錢', desc: '底/台、放槍、自摸、莊家連莊怎麼付', time: '5 分鐘', keys: ['quiz'] },
-  { id: 's6', no: 6, icon: '⚔️', name: '實戰演練', desc: '跟 3 位電腦對手打整局，教練即時提示', time: '∞', keys: ['win'] },
-  { id: 's7', no: 7, icon: '👑', name: '贏錢心法', desc: '防守、進攻、看牌技巧與新手地雷', time: '3 分鐘', keys: ['read'] }
+  { id: 's1', no: 1, icon: '', name: '認識牌', desc: '144 張牌一次搞懂：萬、筒、條、風、三元、花', time: '5 分鐘', keys: ['find', 'listen'] },
+  { id: 's2', no: 2, icon: '', name: '順子・刻子・吃碰槓', desc: '麻將的基本積木，還有什麼時候能喊「碰」', time: '6 分鐘', keys: ['quiz'] },
+  { id: 's3', no: 3, icon: '', name: '胡牌與聽牌', desc: '5 組＋1 對、拆牌、看出自己聽什麼', time: '8 分鐘', keys: ['split', 'wait', 'judge'] },
+  { id: 's4', no: 4, icon: '', name: '算台數', desc: '門清、自摸、碰碰胡、清一色… 一眼算出幾台', time: '8 分鐘', keys: ['tai'] },
+  { id: 's5', no: 5, icon: '', name: '算錢', desc: '底/台、放槍、自摸、莊家連莊怎麼付', time: '5 分鐘', keys: ['quiz'] },
+  { id: 's6', no: 6, icon: '', name: '實戰演練', desc: '跟 3 位電腦對手打整局，教練即時提示', time: '∞', keys: ['win'] },
+  { id: 's7', no: 7, icon: '', name: '贏錢心法', desc: '防守、進攻、看牌技巧與新手地雷', time: '3 分鐘', keys: ['read'] }
 ];
 const TITLES = ['麻將小白', '摸牌新手', '吃碰學徒', '聽牌達人', '台數博士', '莊家預備役', '賭神候補', '麻將之神'];
 let S = (() => { try { return Object.assign({ xp: 0, p: {}, st: { wins: 0, games: 0, net: 0, best: 0 } }, JSON.parse(localStorage.getItem('mj-coach-v1') || '{}')); } catch (e) { return { xp: 0, p: {}, st: { wins: 0, games: 0, net: 0, best: 0 } }; } })();
@@ -110,17 +110,17 @@ function gain(n, anchor) {
   const d = document.createElement('div'); d.className = 'xpfloat'; d.textContent = '+' + n + ' XP';
   const r = anchor ? anchor.getBoundingClientRect() : { left: innerWidth / 2 - 30, top: innerHeight / 2 };
   d.style.left = (r.left + (r.width || 0) / 2) + 'px'; d.style.top = r.top + 'px'; document.body.appendChild(d); setTimeout(() => d.remove(), 1200);
-  if (lvlOf(S.xp) > before) { AU.level(); FX.fireworks(); toast(`🎉 升級！Lv.${lvlOf(S.xp)}「${TITLES[Math.min(lvlOf(S.xp) - 1, 7)]}」`); }
+  if (lvlOf(S.xp) > before) { AU.level(); FX.fireworks(); toast(`升級！Lv.${lvlOf(S.xp)}「${TITLES[Math.min(lvlOf(S.xp) - 1, 7)]}」`); }
 }
 function setStar(stage, key, stars) { const k = stage + '.' + key; if ((S.p[k] || 0) < stars) { S.p[k] = stars; save(); hud(); } }
 function stageStars(s) { const v = s.keys.map(k => S.p[s.id + '.' + k] || 0); const avg = v.reduce((a, b) => a + b, 0) / v.length; return v.every(x => x >= 1) ? Math.max(1, Math.floor(avg)) : (v.some(x => x >= 1) ? 0 : 0); }
 let combo = 0;
-function hit(anchor) { combo++; S.st.best = Math.max(S.st.best, combo); if (combo >= 3) { const c = $('#combo'); c.textContent = `🔥 ×${combo}`; c.classList.remove('show'); void c.offsetWidth; c.classList.add('show'); } if (anchor) FX.at(anchor, 14, { speed: 6 }); }
+function hit(anchor) { combo++; S.st.best = Math.max(S.st.best, combo); if (combo >= 3) { const c = $('#combo'); c.textContent = `連擊 ×${combo}`; c.classList.remove('show'); void c.offsetWidth; c.classList.add('show'); } if (anchor) FX.at(anchor, 14, { speed: 6 }); }
 function miss() { combo = 0; $('#combo').classList.remove('show'); }
 function hud() {
   const l = lvlOf(S.xp), pr = (S.xp % 120) / 120 * 100;
   $('#lvtxt').textContent = `Lv.${l} ${TITLES[Math.min(l - 1, 7)]}`; $('#xptxt').textContent = S.xp + ' XP'; $('#xpbar').style.width = pr + '%';
-  $$('#nav button[data-go]').forEach(b => { const s = STAGES.find(x => x.id === b.dataset.go); if (s) { const st = stageStars(s); b.querySelector('.done').textContent = st >= 2 ? '✓' : ''; } });
+  $$('#nav button[data-go]').forEach(b => { const s = STAGES.find(x => x.id === b.dataset.go); if (s) { const st = stageStars(s); b.querySelector('.done').textContent = st >= 2 ? ' ✓' : ''; } });
 }
 
 /* ---------- 測驗引擎 ---------- */
@@ -131,8 +131,8 @@ function quiz(el, { n = 10, gen, stage, key, pass = 8, title = '', next }) {
   function show() {
     if (i >= n) return done();
     const q = gen(i); locked = false;
-    el.innerHTML = `<div class="qwrap rise"><div class="qhead"><b>${title}</b><div class="bar"><i style="width:${i / n * 100}%"></i></div><span class="pill">${i + 1}/${n}</span><span class="pill cy">✔ ${score}</span></div>
-      <div class="card glow qbox"><div class="qtext">${q.listen ? '🔊 聽語音，找出這張牌 <button class="btn" id="rep" style="padding:4px 12px">再聽一次</button>' : q.text}</div>
+    el.innerHTML = `<div class="qwrap rise"><div class="qhead"><b>${title}</b><div class="bar"><i style="width:${i / n * 100}%"></i></div><span class="pill">${i + 1}/${n}</span><span class="pill cy">${score}</span></div>
+      <div class="card glow qbox"><div class="qtext">${q.listen ? '聽語音，找出這張牌 <button class="btn" id="rep" style="padding:4px 12px">再聽一次</button>' : q.text}</div>
       <div class="scene" style="background:none;padding:6px">${q.html || ''}</div>
       ${q.choices ? `<div class="row" style="justify-content:center;gap:12px;--tw:46px">${q.choices.map(t => T(t, { click: 1, size: 'lg' })).join('')}</div>` : `<div class="opts">${q.opts.map((o, k) => `<button class="opt" data-k="${k}">${o}</button>`).join('')}</div>`}
       <div id="ex"></div></div></div>`;
@@ -141,7 +141,7 @@ function quiz(el, { n = 10, gen, stage, key, pass = 8, title = '', next }) {
     const finish = (ok, anchor) => {
       if (locked) return; locked = true;
       if (ok) { score++; AU.good(); hit(anchor); } else { AU.bad(); miss(); if (anchor) anchor.classList.add('shake'); }
-      const ex = $('#ex', el); if (q.explain) ex.innerHTML = `<div class="explain">${ok ? '✅ 答對了！' : '❌ 再想想：'} ${q.explain}</div>`;
+      const ex = $('#ex', el); if (q.explain) ex.innerHTML = `<div class="explain">${ok ? '答對了！' : '再想想：'} ${q.explain}</div>`;
       if (ok && !q.explain) setTimeout(() => { i++; show(); }, 600);
       else ex.insertAdjacentHTML('beforeend', `<div style="margin-top:14px"><button class="btn pri" id="nx">${i + 1 >= n ? '看成績' : '下一題 →'}</button></div>`), $('#nx', el).onclick = () => { i++; show(); };
     };
@@ -155,8 +155,8 @@ function quiz(el, { n = 10, gen, stage, key, pass = 8, title = '', next }) {
     if (ok) { AU.win(); FX.rain(perfect ? 160 : 80); callfx(perfect ? '滿分!' : '過關!'); } else AU.lose();
     el.innerHTML = `<div class="qwrap"><div class="card glow result rise"><div class="big">${score} / ${n}</div>
       <div class="stars" style="font-size:34px">${[1, 2, 3].map(k => k <= stars ? '<b>★</b>' : '★').join('')}</div>
-      <p>${perfect ? '完美無缺！你已經是高手了 👑' : ok ? '過關！再多練幾次就能滿分' : '還差一點，看完解說再挑戰一次！'}</p><p class="muted">花了 ${sec} 秒・獲得 ${xp} XP</p>
-      <button class="btn pri" id="again">🔁 再玩一次</button> ${next ? `<button class="btn cy" id="nextb">${next.label} →</button>` : ''}</div></div>`;
+      <p>${perfect ? '完美無缺！你已經是高手了 ' : ok ? '過關！再多練幾次就能滿分' : '還差一點，看完解說再挑戰一次！'}</p><p class="muted">花了 ${sec} 秒・獲得 ${xp} XP</p>
+      <button class="btn pri" id="again">再玩一次</button> ${next ? `<button class="btn cy" id="nextb">${next.label} →</button>` : ''}</div></div>`;
     $('#again', el).onclick = () => quiz(el, { n, gen, stage, key, pass, title, next });
     if (next) $('#nextb', el).onclick = next.fn;
   }
@@ -175,7 +175,7 @@ function route() {
 }
 function stageShell(app, id, sub, tabs, start = 0) {
   const s = STAGES.find(x => x.id === id);
-  app.innerHTML = `<div class="stage-head rise"><div><div class="badge">STAGE ${s.no} ・ 約 ${s.time}</div><h1 class="serif">${s.icon} ${s.name}</h1></div><div class="muted" style="max-width:520px">${sub}</div></div>
+  app.innerHTML = `<div class="stage-head rise"><div><div class="badge">STAGE ${s.no} ・ 約 ${s.time}</div><h1 class="serif">${s.name}</h1></div><div class="muted" style="max-width:520px">${sub}</div></div>
     <div class="tabs" id="tabs">${tabs.map((t, i) => `<button data-i="${i}">${t.name}</button>`).join('')}</div><div id="tabbody"></div>`;
   const open = i => {
     CLEAN.forEach(f => { try { f(); } catch (e) { } }); CLEAN = [];
@@ -197,11 +197,11 @@ VIEWS.home = app => {
     <div class="pill cy" style="margin-bottom:12px">台灣 16 張麻將 ・ 新手 30 分鐘速成</div>
     <h1 class="serif">麻將速成道場</h1>
     <p>從「這張是什麼牌」到「這手幾台、該收多少錢」，七個關卡邊玩邊學。每個動作都有音效與語音，眼睛、耳朵一起記，下次上桌秒懂、還能贏錢。</p>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px"><button class="btn pri" id="start" style="font-size:18px;padding:14px 28px">🚀 開始闖關</button><button class="btn" id="jump">⚔️ 直接實戰</button></div>
-    <p class="note" style="margin-top:16px">🔊 第一次點擊後才會出聲（瀏覽器規定）。右上角可開關音效、語音、背景音樂。</p></section>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px"><button class="btn pri" id="start" style="font-size:18px;padding:14px 28px">開始闖關</button><button class="btn" id="jump">直接實戰</button></div>
+    <p class="note" style="margin-top:16px">第一次點擊後才會出聲（瀏覽器規定）。右上角可開關音效、語音、背景音樂。</p></section>
   <div style="display:flex;gap:12px;flex-wrap:wrap;margin:18px 0"><div class="stat"><b>Lv.${lvlOf(S.xp)}</b><span>${TITLES[Math.min(lvlOf(S.xp) - 1, 7)]}</span></div><div class="stat"><b>${S.xp}</b><span>總經驗值</span></div><div class="stat"><b>${done}/7</b><span>關卡進度</span></div><div class="stat"><b>${S.st.wins}</b><span>實戰勝場</span></div><div class="stat"><b>${S.st.best}</b><span>最高連擊</span></div></div>
   <h2 class="sec serif">闖關地圖</h2>
-  <div class="grid g3">${STAGES.map(s => `<div class="card stage-card rise" data-go="${s.id}"><div class="no">${s.no}</div><div style="font-size:34px">${s.icon}</div><h3 class="serif">${s.name}</h3><div class="muted" style="font-size:14px;min-height:44px">${s.desc}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="stars">${[1, 2, 3].map(k => k <= stageStars(s) ? '<b>★</b>' : '★').join('')}</span><span class="pill">${s.time}</span></div></div>`).join('')}</div>
+  <div class="grid g3">${STAGES.map(s => `<div class="card stage-card rise" data-go="${s.id}"><div class="no">${s.no}</div><h3 class="serif">${s.name}</h3><div class="muted" style="font-size:14px;min-height:44px">${s.desc}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="stars">${[1, 2, 3].map(k => k <= stageStars(s) ? '<b>★</b>' : '★').join('')}</span><span class="pill">${s.time}</span></div></div>`).join('')}</div>
   <h2 class="sec serif">先知道的 3 件事</h2>
   <div class="grid g3"><div class="card"><b class="gold">① 打的是 16 張</b><p class="muted">台灣麻將每人 16 張，摸到第 17 張後胡牌：<b class="k">5 組 + 1 對</b>。</p></div><div class="card"><b class="gold">② 贏錢看「台」</b><p class="muted">牌越漂亮台數越多：門清自摸 3 台起跳，清一色 8 台，大三元 8 台…</p></div><div class="card"><b class="gold">③ 規則因地而異</b><p class="muted">本站用最常見的規則。上桌前跟牌友確認：底/台、有沒有連莊、詐胡罰什麼。</p></div></div>`;
   $('#start', app).onclick = () => { AU.init(); AU.shuffle(); go('s1'); };

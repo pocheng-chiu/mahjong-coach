@@ -11,7 +11,7 @@ const decompText = d => d.sets.map(setLab).join('｜') + '｜眼睛 ' + pairLab(
 
 /* =============== STAGE 1：認識牌 =============== */
 function hookOf(t) {
-  if (t === 18) return '⚠️ 一條不是竹子，是一隻<b class="k">小鳥（孔雀）</b>！新手最常看錯的牌。';
+  if (t === 18) return '一條不是竹子，是一隻<b class="k">小鳥（孔雀）</b>！新手最常看錯的牌。';
   if (t < 9) return '牌面有漢字數字＋<b class="k">「萬」</b>字。' + (t === 0 || t === 8 ? '一、九屬於「老頭牌」，比較難湊順子。' : '');
   if (t < 18) return '像<b class="k">銅錢</b>的圓圈，數圓圈有幾個就是幾筒。' + (t === 9 ? ' 一筒是一個大圓。' : '');
   if (t < 27) return '像<b class="k">竹子</b>的綠色長條，數竹子有幾根就是幾條。';
@@ -23,9 +23,9 @@ function hookOf(t) {
   return `花牌：摸到要<b class="k">立刻亮出來，再從牌尾補一張</b>。花牌不能打、也不算在 16 張裡。若花牌號碼 = 你的座位，+1 台（${t - 34 < 4 ? '春夏秋冬' : '梅蘭菊竹'}的第 ${(t - 34) % 4 + 1} 張，對應${['東', '南', '西', '北'][(t - 34) % 4]}家）。`;
 }
 VIEWS.s1 = app => stageShell(app, 's1', '一副麻將共 144 張。先認得每一種牌，之後所有關卡都靠它。點任何一張牌，會聽到它的名字！', [
-  { name: '📖 學習', run: s1learn },
-  { name: '🎮 找牌挑戰', run: (el, c) => s1find(el, c, false) },
-  { name: '🎧 聽音找牌', run: (el, c) => s1find(el, c, true) }]);
+  { name: '學習', run: s1learn },
+  { name: '找牌挑戰', run: (el, c) => s1find(el, c, false) },
+  { name: '聽音找牌', run: (el, c) => s1find(el, c, true) }]);
 function s1learn(el) {
   const G = [
     { n: '萬子', c: '9 種 × 4 張 = 36', tiles: [0, 1, 2, 3, 4, 5, 6, 7, 8] },
@@ -59,7 +59,7 @@ function s1find(el, ctx, listen) {
 
 /* =============== STAGE 2：組合 =============== */
 VIEWS.s2 = app => stageShell(app, 's2', '麻將的一切都是由「順子、刻子、眼睛」組成。學會它們，再學會什麼時候可以「吃、碰、槓」。', [
-  { name: '📖 學習', run: s2learn }, { name: '🎮 練習', run: (el, c) => s2quiz(el, c) }]);
+  { name: '學習', run: s2learn }, { name: '練習', run: (el, c) => s2quiz(el, c) }]);
 function s2learn(el) {
   const C = [
     { n: '順子', e: [P('123m')[0], 1, 2].map((_, i) => i + 0), t: [0, 1, 2], d: '<b>同花色連續三張</b>，例如一二三萬。只有萬、筒、條可以，字牌不行；8-9-1 不能繞圈。' },
@@ -70,10 +70,10 @@ function s2learn(el) {
   <h2 class="sec serif">吃・碰・槓 模擬器</h2>
   <div class="card"><div class="tabs" id="simtabs"><button data-k="chi" class="on">吃</button><button data-k="pon">碰</button><button data-k="kan">槓</button></div><div id="sim"></div></div>
   <h2 class="sec serif">規則速記</h2>
-  <div class="grid g2"><div class="card"><b class="gold">🍴 吃</b><ul class="clean"><li>只能吃<b class="k">上家</b>（你左手邊的人）剛打的牌</li><li>只能組<b class="k">順子</b></li><li>吃完要打一張牌，<b class="k">失去門清</b></li></ul></div>
-  <div class="card"><b class="gold">🤜 碰</b><ul class="clean"><li><b class="k">任何人</b>打的牌，你有一對就能碰</li><li>組成刻子，碰完換你打牌，順序跳到你下家</li><li>碰三元牌、圈風、門風 <b class="k">+1 台</b></li></ul></div>
-  <div class="card"><b class="gold">💥 槓</b><ul class="clean"><li><b>明槓</b>：別人打的，你有 3 張</li><li><b>暗槓</b>：自己摸到 4 張（不算破門清）</li><li><b>加槓</b>：已碰的，又摸到第 4 張</li><li>槓完<b class="k">從牌尾補一張</b></li></ul></div>
-  <div class="card"><b class="gold">⚡ 優先順序</b><p style="font-size:20px;margin:6px 0"><b class="red">胡</b> ＞ <b class="gold">碰 / 槓</b> ＞ <b class="cyan">吃</b></p><p class="muted">同一張牌，有人要胡就先給胡；其次是碰、槓；最後才輪到吃。</p></div></div>
+  <div class="grid g2"><div class="card"><b class="gold">吃</b><ul class="clean"><li>只能吃<b class="k">上家</b>（你左手邊的人）剛打的牌</li><li>只能組<b class="k">順子</b></li><li>吃完要打一張牌，<b class="k">失去門清</b></li></ul></div>
+  <div class="card"><b class="gold">碰</b><ul class="clean"><li><b class="k">任何人</b>打的牌，你有一對就能碰</li><li>組成刻子，碰完換你打牌，順序跳到你下家</li><li>碰三元牌、圈風、門風 <b class="k">+1 台</b></li></ul></div>
+  <div class="card"><b class="gold">槓</b><ul class="clean"><li><b>明槓</b>：別人打的，你有 3 張</li><li><b>暗槓</b>：自己摸到 4 張（不算破門清）</li><li><b>加槓</b>：已碰的，又摸到第 4 張</li><li>槓完<b class="k">從牌尾補一張</b></li></ul></div>
+  <div class="card"><b class="gold">優先順序</b><p style="font-size:20px;margin:6px 0"><b class="red">胡</b> ＞ <b class="gold">碰 / 槓</b> ＞ <b class="cyan">吃</b></p><p class="muted">同一張牌，有人要胡就先給胡；其次是碰、槓；最後才輪到吃。</p></div></div>
   <div style="text-align:center;margin-top:20px"><button class="btn pri" id="go2">練習 10 題 →</button></div>`;
   on(el, 'click', '.flipcard', c => { c.classList.toggle('on'); AU.flip(); });
   const sim = k => {
@@ -142,7 +142,7 @@ function s2quiz(el, ctx) { quiz(el, { n: 10, stage: 's2', key: 'quiz', title: '�
 
 /* =============== STAGE 3：胡牌與聽牌 =============== */
 VIEWS.s3 = app => stageShell(app, 's3', '胡牌 = 5 組面子 + 1 對眼睛。學會拆牌，才知道自己離胡還差什麼、在等哪張。', [
-  { name: '📖 學習', run: s3learn }, { name: '🧩 拆牌練習', run: (el, c) => s3split(el, c) }, { name: '👂 聽牌練習', run: (el, c) => s3wait(el, c) }, { name: '⚡ 秒判胡牌', run: (el, c) => s3judge(el, c) }]);
+  { name: '學習', run: s3learn }, { name: '拆牌練習', run: (el, c) => s3split(el, c) }, { name: '聽牌練習', run: (el, c) => s3wait(el, c) }, { name: '秒判胡牌', run: (el, c) => s3judge(el, c) }]);
 function s3learn(el) {
   const demo = P('123m789m456p345s777s99p');
   const sets = [P('123m'), P('789m'), P('456p'), P('345s'), P('777s')], pr = P('99p');
@@ -154,11 +154,11 @@ function s3learn(el) {
     { n: '對碰', fr: P('55p66p'), w: P('5p6p'), d: '手上兩對，等其中一對變成刻子（另一對當眼睛）。' }];
   el.innerHTML = `<h2 class="sec serif">胡牌公式</h2><div class="card glow">
     <p style="font-size:20px;text-align:center"><b class="gold">16 張手牌 + 摸到 1 張 = 17 張</b> ＝ <b class="cyan">5 組面子</b> ＋ <b class="red">1 對眼睛</b></p>
-    <div style="text-align:center"><div class="row" id="demo" style="justify-content:center;--tw:clamp(24px,5vw,40px);margin:12px 0">${TS(sortT(demo))}</div><button class="btn pri" id="dm">✨ 拆給我看</button></div></div>
+    <div style="text-align:center"><div class="row" id="demo" style="justify-content:center;--tw:clamp(24px,5vw,40px);margin:12px 0">${TS(sortT(demo))}</div><button class="btn pri" id="dm">拆給我看</button></div></div>
   <h2 class="sec serif">聽牌：差一張就胡</h2><p class="muted">手上 16 張、再來一張就能胡，叫「聽牌」。聽的那張叫「聽牌張」。常見 5 種聽法：</p>
   <div class="grid g2">${WT.map(w => `<div class="card"><b class="gold">${w.n}</b><div style="display:flex;align-items:flex-end;gap:14px;margin:8px 0;flex-wrap:wrap"><div class="row" style="--tw:38px">${TS(w.fr, { size: 'md' })}</div><b class="cyan">→ 等</b><div class="row" style="--tw:38px">${TS(w.w, { size: 'md', cls: 'wait' })}</div></div><div style="font-size:14px">${w.d}</div></div>`).join('')}</div>
-  <div class="tip warn"><b>⚠️ 詐胡：</b>沒胡就喊胡（或牌型其實沒完成）叫「詐胡」，通常要<b>賠三家</b>！喊胡之前請務必數一次：5 組 + 1 對。</div>
-  <div class="tip"><b>💡 新手祕訣：</b>聽牌時盡量選<b>兩面聽</b>（可胡張數最多），並且記得「已經看到幾張」——自己手上和桌上已出現的牌，就不會再來了。</div>
+  <div class="tip warn"><b>詐胡：</b>沒胡就喊胡（或牌型其實沒完成）叫「詐胡」，通常要<b>賠三家</b>！喊胡之前請務必數一次：5 組 + 1 對。</div>
+  <div class="tip"><b>新手祕訣：</b>聽牌時盡量選<b>兩面聽</b>（可胡張數最多），並且記得「已經看到幾張」——自己手上和桌上已出現的牌，就不會再來了。</div>
   <div style="text-align:center;margin-top:20px"><button class="btn pri" id="go2">練習：拆牌 →</button></div>`;
   $('#dm', el).onclick = async () => {
     const box = $('#demo', el); $('#dm', el).disabled = true; AU.whoosh(); box.innerHTML = '';
@@ -184,22 +184,22 @@ function s3split(el, ctx) {
       <div class="row" style="justify-content:center;--tw:clamp(24px,5.2vw,44px);min-height:70px">${hand.map((t, i) => u.has(i) ? '' : T(t, { click: 1, cls: sel.has(i) ? 'sel' : '', attr: `data-i="${i}"` })).join('')}</div>
       <div style="margin:10px 0;min-height:40px;color:#ffb347;font-weight:800" id="msg">${msg || ''}</div>
       <div class="row" style="justify-content:center;gap:8px;--tw:clamp(20px,4vw,34px)">${groups.map((g, gi) => `<div class="group ${g.length === 2 ? 'pair c5' : 'c' + (gi % 5)}">${g.map(i => T(hand[i])).join('')}</div>`).join('')}</div>
-      <div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn cy" id="mkpair" ${sel.size === 2 ? '' : 'disabled'}>成為眼睛</button><button class="btn" id="reset">↺ 重來</button><button class="btn" id="show">👀 看答案</button></div></div></div>`;
+      <div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn cy" id="mkpair" ${sel.size === 2 ? '' : 'disabled'}>成為眼睛</button><button class="btn" id="reset">↺ 重來</button><button class="btn" id="show">看答案</button></div></div></div>`;
       el.onclick = e => {
         const tl = e.target.closest('.tile.click'); if (!tl) return;
         const i = +tl.dataset.i; AU.click(); sel.has(i) ? sel.delete(i) : sel.add(i);
         if (sel.size === 3) {
           const s = [...sel].sort((a, b) => hand[a] - hand[b]), v = s.map(k => hand[k]);
           if ((v[0] === v[1] && v[1] === v[2]) || isSeq3(v[0], v[1], v[2])) { groups.push(s); sel = new Set(); AU.tick(groups.length - 1); return check(); }
-          AU.bad(); sel = new Set(); return redraw('❌ 這三張不能成組（要同花色連續，或三張一樣）');
+          AU.bad(); sel = new Set(); return redraw('這三張不能成組（要同花色連續，或三張一樣）');
         }
         if (sel.size > 3) sel = new Set([i]);
         redraw();
       };
       $('#mkpair', el).onclick = () => {
         const s = [...sel], v = s.map(k => hand[k]);
-        if (v[0] !== v[1]) { AU.bad(); sel = new Set(); return redraw('❌ 眼睛必須是兩張一模一樣的牌'); }
-        if (groups.some(g => g.length === 2)) { AU.bad(); sel = new Set(); return redraw('❌ 只能有一對眼睛'); }
+        if (v[0] !== v[1]) { AU.bad(); sel = new Set(); return redraw('眼睛必須是兩張一模一樣的牌'); }
+        if (groups.some(g => g.length === 2)) { AU.bad(); sel = new Set(); return redraw('只能有一對眼睛'); }
         groups.push(s); sel = new Set(); AU.tick(5); check();
       };
       $('#reset', el).onclick = () => { AU.click(); groups = []; sel = new Set(); redraw(); };
@@ -237,7 +237,7 @@ function s3wait(el, ctx) {
       done = true; const right = q.w.length === pickd.size && q.w.every(t => pickd.has(t));
       $$('[data-p]', el).forEach(tl => { const t = +tl.dataset.t; tl.classList.remove('sel'); if (q.w.includes(t)) tl.classList.add(pickd.has(t) ? 'good' : 'wait'); else if (pickd.has(t)) tl.classList.add('bad'); });
       if (right) { score++; AU.good(); hit($('#ok', el)); FX.at($('#ok', el), 30); } else { AU.bad(); miss(); }
-      $('#res', el).innerHTML = `<div class="explain">${right ? '✅ 完全正確！' : '❌ 正解是（發光的牌）：'} <b class="gold">${q.w.map(tname).join('、')}</b></div>`;
+      $('#res', el).innerHTML = `<div class="explain">${right ? '完全正確！' : '正解是（發光的牌）：'} <b class="gold">${q.w.map(tname).join('、')}</b></div>`;
       $('#ok', el).textContent = round + 1 >= N ? '看成績' : '下一題 →';
     };
   }
@@ -289,7 +289,7 @@ const TAI = [
 ];
 const taiCls = v => v === 'n' ? 'm' : v <= 1 ? 's' : v <= 4 ? 'm' : v < 16 ? '' : 'l';
 VIEWS.s4 = app => stageShell(app, 's4', '贏錢靠台數。先看懂這張台數表，再用練習讓它變成直覺。（各地規則略有出入，這裡是最常見的版本）', [
-  { name: '📖 台數表', run: s4learn }, { name: '🎮 算台挑戰', run: (el, c) => s4play(el, c) }]);
+  { name: '台數表', run: s4learn }, { name: '算台挑戰', run: (el, c) => s4play(el, c) }]);
 function s4learn(el) {
   const cats = [...new Set(TAI.map(r => r[0]))];
   el.innerHTML = `<div class="tip ok"><b>速記公式：</b>一手牌的台數 = 莊/連莊 + 門清/自摸 + 牌型 + 風牌/三元牌 + 花牌。<br><b>最常見的好牌：</b>門清自摸 3 台；加碰碰胡 4 台 = 7 台；清一色 8 台起跳。</div>
@@ -314,7 +314,7 @@ function renderPuzzle(p) {
     return `<div class="group" style="border:2px dashed rgba(255,255,255,.28)">${TS(tiles, { size: 'sm' })}</div>`;
   }).join('');
   const quan = '東南西北'[o.quan], men = '東南西北'[o.men];
-  return `<div class="ctx"><span class="pill">${o.dealer ? '👑 莊家' + (o.lian ? `（連 ${o.lian} 拉 ${o.lian}）` : '') : '閒家'}</span><span class="pill">圈風：${quan}</span><span class="pill">門風：${men}</span><span class="pill ${o.zimo ? 'cy' : 'rd'}">${o.zimo ? '自摸 🙌' : '別人放槍 🔫'}</span></div>
+  return `<div class="ctx"><span class="pill">${o.dealer ? '莊家' + (o.lian ? `（連 ${o.lian} 拉 ${o.lian}）` : '') : '閒家'}</span><span class="pill">圈風：${quan}</span><span class="pill">門風：${men}</span><span class="pill ${o.zimo ? 'cy' : 'rd'}">${o.zimo ? '自摸 ' : '別人放槍 '}</span></div>
   <div class="row" style="justify-content:center;gap:10px;--tw:clamp(20px,3.6vw,32px)">${meldHTML}<div class="group">${TS(sortT(rest), { size: 'sm' })}</div><div class="group" style="border-color:var(--gold)">${T(o.win, { size: 'sm', cls: 'hint' })}</div></div>
   <div class="note" style="margin-top:4px">虛線框＝吃碰槓出來的明牌（兩端蓋著的是暗槓）；右邊發光的是<b class="gold">胡的那張</b></div>
   ${o.flowers.length ? `<div class="row" style="justify-content:center;margin-top:8px;--tw:26px"><span class="note" style="align-self:center">花牌：</span>${TS(o.flowers, { size: 'sm' })}</div>` : ''}`;
@@ -345,7 +345,7 @@ function s4play(el, ctx) {
       });
       const r = p.result;
       if (ok) { score++; AU.good(); hit($('#ok', el)); } else { AU.bad(); miss(); }
-      $('#res', el).innerHTML = `<div class="explain">${ok ? '✅ 全對！' : '❌ 綠色＝答對，紅色＝多選，橘色閃爍＝漏掉。'}</div><div class="bd">${r.items.map((i, k) => `<div style="animation-delay:${k * .1}s"><span>${i.key} <span class="note">${i.desc}</span></span><b>${i.tai} 台</b></div>`).join('')}<div class="tot"><span>合計</span><b>${r.total} 台</b></div></div>`;
+      $('#res', el).innerHTML = `<div class="explain">${ok ? '全對！' : '綠色＝答對，紅色＝多選，橘色閃爍＝漏掉。'}</div><div class="bd">${r.items.map((i, k) => `<div style="animation-delay:${k * .1}s"><span>${i.key} <span class="note">${i.desc}</span></span><b>${i.tai} 台</b></div>`).join('')}<div class="tot"><span>合計</span><b>${r.total} 台</b></div></div>`;
       r.items.forEach((_, k) => setTimeout(() => AU.tick(k), k * 100));
       $('#ok', el).textContent = round + 1 >= N ? '看成績' : '下一題 →';
     };
@@ -356,10 +356,10 @@ function s4play(el, ctx) {
 /* =============== STAGE 5：算錢 =============== */
 const STAKES = [[30, 10], [50, 20], [100, 20], [300, 100]];
 VIEWS.s5 = app => stageShell(app, 's5', '「底 / 台」決定單位：胡牌後，輸家付 底 + 台數 × 每台金額。莊家與連莊會讓錢變多！', [
-  { name: '📖 公式與試算機', run: s5learn }, { name: '🎮 算錢挑戰', run: (el, c) => s5quiz(el, c) }]);
+  { name: '公式與試算機', run: s5learn }, { name: '算錢挑戰', run: (el, c) => s5quiz(el, c) }]);
 function s5learn(el) {
-  el.innerHTML = `<div class="grid g2"><div class="card glow"><h3 class="serif gold">💡 三個關鍵</h3><ul class="clean"><li><b class="k">底 / 台</b>：如「30 / 10」= 底 30 元，每台 10 元。</li><li><b class="k">放槍</b>：只有放槍的人付：<b>底 + 台數 × 台</b>。</li><li><b class="k">自摸</b>：三家都付，各付一份！</li><li><b class="k">莊家</b>：莊家是輸家或贏家時，那一份要多算 <b>莊家 1 + 連莊 2N</b> 台。</li></ul></div>
-  <div class="card"><h3 class="serif gold">🧮 試算機（你是贏家）</h3>
+  el.innerHTML = `<div class="grid g2"><div class="card glow"><h3 class="serif gold">三個關鍵</h3><ul class="clean"><li><b class="k">底 / 台</b>：如「30 / 10」= 底 30 元，每台 10 元。</li><li><b class="k">放槍</b>：只有放槍的人付：<b>底 + 台數 × 台</b>。</li><li><b class="k">自摸</b>：三家都付，各付一份！</li><li><b class="k">莊家</b>：莊家是輸家或贏家時，那一份要多算 <b>莊家 1 + 連莊 2N</b> 台。</li></ul></div>
+  <div class="card"><h3 class="serif gold">試算機（你是贏家）</h3>
   <div style="display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center">
   <span>底 / 台</span><select id="stk" class="sel">${STAKES.map(([b, p]) => `<option value="${b}/${p}">${b} / ${p}</option>`).join('')}</select>
   <span>你的台數</span><input type="range" id="tai" min="0" max="16" value="5"><span></span><b id="taiv" class="gold">5 台（不含莊家）</b>
@@ -399,18 +399,18 @@ function s5quiz(el, ctx) {
 
 /* =============== STAGE 7：贏錢心法 =============== */
 const TIPS = [
-  ['🧹', '先打孤張字牌', '開局先丟沒用的字牌、邊張（1、9）。中間的 4、5、6 連接機會最多，留著。'],
-  ['👁️', '數牌看「進張」', '「45」等 3/6 共 8 張，「46」等 5 只有 4 張。聽牌要選進張多的。'],
-  ['🛡️', '安全牌＝別人剛打過的牌', '別人打過的牌（現物）最安全。你不確定時，打字牌或對手打過的牌。'],
-  ['🚨', '小心「摸什麼打什麼」', '對手一直摸進來就直接打出去（摸切），多半已經聽牌，這時別亂打中張。'],
-  ['💎', '門清自摸 3 台', '別為了 1 台就亂吃亂碰；門清不吃碰，自摸直接 3 台，收三家的錢。'],
-  ['🀄', '三元牌、風牌好拿台', '中發白、圈風門風碰到就 +1 台，成本低。看到對子可以考慮碰。'],
-  ['👑', '莊家要積極', '莊家贏錢多、輸錢也多，連莊更是滾雪球。當莊時多攻、少守。'],
-  ['🧠', '記「已出現的牌」', '一種牌 4 張，外面見到 3 張，你聽最後一張風險極高，換聽別的。'],
-  ['🔢', '喊胡前再數一次', '5 組 + 1 對。詐胡要賠三家，寧願多看 3 秒。'],
-  ['⚖️', '少放槍 ＝ 多贏錢', '贏大牌很爽，但新手最大的失血來源是「放槍」。防守做好，長期就是贏家。']
+  ['', '先打孤張字牌', '開局先丟沒用的字牌、邊張（1、9）。中間的 4、5、6 連接機會最多，留著。'],
+  ['', '數牌看「進張」', '「45」等 3/6 共 8 張，「46」等 5 只有 4 張。聽牌要選進張多的。'],
+  ['', '安全牌＝別人剛打過的牌', '別人打過的牌（現物）最安全。你不確定時，打字牌或對手打過的牌。'],
+  ['', '小心「摸什麼打什麼」', '對手一直摸進來就直接打出去（摸切），多半已經聽牌，這時別亂打中張。'],
+  ['', '門清自摸 3 台', '別為了 1 台就亂吃亂碰；門清不吃碰，自摸直接 3 台，收三家的錢。'],
+  ['', '三元牌、風牌好拿台', '中發白、圈風門風碰到就 +1 台，成本低。看到對子可以考慮碰。'],
+  ['', '莊家要積極', '莊家贏錢多、輸錢也多，連莊更是滾雪球。當莊時多攻、少守。'],
+  ['', '記「已出現的牌」', '一種牌 4 張，外面見到 3 張，你聽最後一張風險極高，換聽別的。'],
+  ['', '喊胡前再數一次', '5 組 + 1 對。詐胡要賠三家，寧願多看 3 秒。'],
+  ['', '少放槍 ＝ 多贏錢', '贏大牌很爽，但新手最大的失血來源是「放槍」。防守做好，長期就是贏家。']
 ];
-VIEWS.s7 = app => stageShell(app, 's7', '前六關學的是規則，這一關是「怎麼贏」。點開每張卡片看祕訣。', [{ name: '👑 十大心法', run: s7run }, { name: '✅ 上桌前檢查', run: s7check }]);
+VIEWS.s7 = app => stageShell(app, 's7', '前六關學的是規則，這一關是「怎麼贏」。點開每張卡片看祕訣。', [{ name: '十大心法', run: s7run }, { name: '上桌前檢查', run: s7check }]);
 function s7run(el) {
   const seen = new Set();
   el.innerHTML = `<div class="grid g3">${TIPS.map((t, i) => `<div class="flipcard" data-i="${i}"><div class="in"><div class="f"><span class="n">${t[0]}</span><b class="serif">${i + 1}. ${t[1]}</b><span class="note">點我翻面</span></div><div class="b">${t[2]}</div></div></div>`).join('')}</div>
@@ -419,7 +419,7 @@ function s7run(el) {
 }
 function s7check(el) {
   const L = ['確認底 / 台是多少（例如 30 / 10）', '確認有沒有「連莊」、「詐胡」罰多少', '知道這圈的圈風、自己的門風、自己的花牌號碼', '確認可以吃的是「上家」（你的左手邊）', '胡牌前數一次：5 組 + 1 對', '手上有 16 張（不含花牌）', '記得自己這家有「花牌 +1 台」可以加', '打牌前深呼吸，別急著放槍'];
-  el.innerHTML = `<div class="card glow qbox" style="text-align:left;max-width:620px;margin:auto"><h3 class="serif gold" style="margin-bottom:10px">開打前 10 秒檢查表</h3>${L.map((l, i) => `<label style="display:flex;gap:10px;padding:10px 4px;cursor:pointer;border-bottom:1px solid var(--line)"><input type="checkbox" style="width:20px;height:20px;accent-color:#f6c85f"> ${l}</label>`).join('')}<div style="text-align:center;margin-top:16px"><button class="btn pri" id="go6">⚔️ 去實戰</button></div></div>`;
+  el.innerHTML = `<div class="card glow qbox" style="text-align:left;max-width:620px;margin:auto"><h3 class="serif gold" style="margin-bottom:10px">開打前 10 秒檢查表</h3>${L.map((l, i) => `<label style="display:flex;gap:10px;padding:10px 4px;cursor:pointer;border-bottom:1px solid var(--line)"><input type="checkbox" style="width:20px;height:20px;accent-color:#f6c85f"> ${l}</label>`).join('')}<div style="text-align:center;margin-top:16px"><button class="btn pri" id="go6">去實戰</button></div></div>`;
   on(el, 'change', 'input', () => { AU.tick($$('input:checked', el).length); if ($$('input:checked', el).length === L.length) { AU.win(); FX.fireworks(); callfx('Ready!'); } });
   $('#go6', el).onclick = () => go('s6');
 }

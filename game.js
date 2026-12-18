@@ -1,5 +1,5 @@
 /* 關卡 6：實戰演練（你 vs 3 位電腦，16 張台灣麻將） */
-VIEWS.s6 = app => stageShell(app, 's6', '跟 3 位電腦對手打整局：摸牌、打牌、吃碰槓、胡牌、算台、算錢。教練會即時提示你能做什麼。', [{ name: '⚔️ 對戰', run: gameSetup }]);
+VIEWS.s6 = app => stageShell(app, 's6', '跟 3 位電腦對手打整局：摸牌、打牌、吃碰槓、胡牌、算台、算錢。教練會即時提示你能做什麼。', [{ name: '對戰', run: gameSetup }]);
 
 const G = { id: 0 };
 const SEAT = ['你', '下家', '對家', '上家'], WIND = '東南西北';
@@ -12,8 +12,8 @@ function gameSetup(el) {
   <div style="display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;margin:14px 0"><span>底 / 台</span><select id="gst" class="sel">${STAKES.map(([b, p]) => `<option value="${b}/${p}">${b} / ${p}</option>`).join('')}</select>
   <span>教練提示</span><label><input type="checkbox" id="gco" checked style="accent-color:#f6c85f;width:18px;height:18px"> 顯示聽牌與出牌建議</label></div>
   <div style="display:flex;gap:10px;flex-wrap:wrap"><div class="stat"><b>${S.st.games}</b><span>已打局數</span></div><div class="stat"><b>${S.st.wins}</b><span>你的勝場</span></div><div class="stat"><b class="${S.st.net >= 0 ? '' : 'red'}">${money(S.st.net)}</b><span>累計輸贏（模擬）</span></div></div>
-  <div style="margin-top:18px;text-align:center"><button class="btn pri" id="gs" style="font-size:20px;padding:14px 34px">🎴 開打！</button></div>
-  <p class="note" style="margin-top:12px">💡 操作：輪到你時點一張手牌打出。別人打牌時，如果你能吃/碰/槓/胡，會跳出按鈕。滑鼠移到手牌上，教練會告訴你「打這張會聽什麼」。</p></div>`;
+  <div style="margin-top:18px;text-align:center"><button class="btn pri" id="gs" style="font-size:20px;padding:14px 34px">開打！</button></div>
+  <p class="note" style="margin-top:12px">操作：輪到你時點一張手牌打出。別人打牌時，如果你能吃/碰/槓/胡，會跳出按鈕。滑鼠移到手牌上，教練會告訴你「打這張會聽什麼」。</p></div>`;
   $('#gs', el).onclick = () => {
     AU.init(); const [b, p] = $('#gst', el).value.split('/').map(Number);
     Object.assign(G, { base: b, per: p, coachOn: $('#gco', el).checked, dealer: 0, lian: 0, rot: 0, quan: 0, net: [0, 0, 0, 0], rounds: 0 });
@@ -32,7 +32,7 @@ function newRound(el) {
 }
 const mTiles = p => p.melds.flatMap(m => m.tiles);
 const handOf = p => p.drawn != null ? p.hand.concat([p.drawn]) : p.hand.slice();
-function drawTile(i, back) { const p = G.players[i]; for (; ;) { const t = back ? G.wall.pop() : G.wall.shift(); if (t >= 34) { p.flowers.push(t); back = true; AU.flower(); if (i === 0) toast('🌸 摸到花牌「' + tname(t) + '」，補一張！'); continue; } return t; } }
+function drawTile(i, back) { const p = G.players[i]; for (; ;) { const t = back ? G.wall.pop() : G.wall.shift(); if (t >= 34) { p.flowers.push(t); back = true; AU.flower(); if (i === 0) toast('摸到花牌「' + tname(t) + '」，補一張！'); continue; } return t; } }
 const ask = () => new Promise(r => { G.resolve = r; });
 const answer = v => { const r = G.resolve; G.resolve = null; if (r) r(v); };
 
@@ -89,7 +89,7 @@ async function run(id) {
       }
       break;
     }
-    G.last = { t, from: i }; G.fresh = false; render(); AU.place(); if (i !== 0) AU.say(tname(t), 1.15);
+    G.last = { t, from: i }; G.fresh = false; render(); AU.place(); if (i !== 0) AU.say(tname(t), .95);
     await sleep(i === 0 ? 350 : 500); if (G.id !== id) return;
     const res = await resolveClaims(i, t, id); if (G.id !== id) return;
     if (res === 'win') return;
@@ -118,7 +118,7 @@ async function resolveClaims(from, t, id) {
   const order = [1, 2, 3].map(k => (from + k) % 4);
   const rons = order.filter(j => canRon(j, t));
   if (rons.includes(0)) {
-    G.phase = 'claim'; G.claim = { t, from, win: true, ...claimOpts(0, t, from) }; G.coach = `🎉 ${SEAT[from]}打的 <b>${tname(t)}</b> 你可以胡！`; render(); const a = await ask(); G.phase = ''; if (G.id !== id) return;
+    G.phase = 'claim'; G.claim = { t, from, win: true, ...claimOpts(0, t, from) }; G.coach = `${SEAT[from]}打的 <b>${tname(t)}</b> 你可以胡！`; render(); const a = await ask(); G.phase = ''; if (G.id !== id) return;
     if (a.k === 'win') { G.players[from].discards.pop(); winRound(0, t, false, from); return 'win'; }
   }
   const br = rons.find(j => j !== 0); if (br != null) { G.players[from].discards.pop(); winRound(br, t, false, from); return 'win'; }
@@ -145,9 +145,9 @@ function applyClaim(j, from, t, a) {
 /* ---------- 教練 ---------- */
 function coachTurn(canWin) {
   const p = G.players[0], all = handOf(p);
-  if (canWin) { G.coach = '🎉 <b>你胡了！</b>按下「自摸」！'; return; }
+  if (canWin) { G.coach = '<b>你胡了！</b>按下「自摸」！'; return; }
   const r = pickDiscard(0, all, false);
-  if (r.waits.length) G.coach = `👍 打 <b>${tname(r.t)}</b> 就<b class="cyan">聽牌</b>了！等：<b class="gold">${r.waits.map(tname).join('、')}</b>`;
+  if (r.waits.length) G.coach = `打 <b>${tname(r.t)}</b> 就<b class="cyan">聽牌</b>了！等：<b class="gold">${r.waits.map(tname).join('、')}</b>`;
   else G.coach = `目前還沒聽牌。建議先打 <b>${tname(r.t)}</b>（最孤立的牌）。把滑鼠移到牌上看看「打這張會聽什麼」。`;
   G.suggest = r.t;
 }
@@ -180,7 +180,7 @@ function winRound(w, tile, zimo, from) {
     $('#nt', modal).innerHTML = `底 ${G.base} / 台 ${G.per}｜基本 ${r.base} 台${extra}`;
     $('#pay', modal).innerHTML = d.map((v, i) => `<div class="${v > 0 ? 'plus' : v < 0 ? 'minus' : ''}">${SEAT[i]}<br><span style="font-size:22px">${v > 0 ? '+' : ''}${v || '—'}</span><br><span class="note">累計 ${money(G.net[i])}</span></div>`).join('');
     if (me) { AU.win(); callfx('胡!'); AU.say('胡了！'); FX.rain(160); FX.fireworks(); setTimeout(() => AU.coin(), 700); } else { AU.lose(); AU.say(SEAT[w] + '胡了'); }
-    if (me && r.total >= 8) toast('🔥 大牌！' + r.total + ' 台');
+    if (me && r.total >= 8) toast('大牌！' + r.total + ' 台');
     gain(me ? 25 + r.total * 2 : 6);
   }, T2);
   $('#nr', modal).onclick = () => { modal.remove(); if (w === G.dealer) G.lian++; else { G.dealer = (G.dealer + 1) % 4; G.lian = 0; G.rot++; G.quan = Math.floor(G.rot / 4) % 4; } newRound(G.el); };
@@ -200,33 +200,33 @@ function seatHTML(i, pos) {
   const p = G.players[i], n = p.hand.length + (p.drawn != null ? 1 : 0);
   const backs = Array.from({ length: Math.min(n, pos === 'top' ? 17 : 5) }, () => T(0, { back: 1 })).join('');
   const meld = p.melds.map(m => `<div class="group" style="padding:2px 3px">${m.type === 'kan' && m.closed ? T(0, { back: 1 }) + T(m.t) + T(m.t) + T(0, { back: 1 }) : TS(m.tiles)}</div>`).join('');
-  return `<div class="seat pos-${pos} ${G.turn === i && !G.over ? 'turn' : ''}"><div class="who">${SEAT[i]}・${WIND[windOf(i)]}${i === G.dealer ? ' 👑' : ''} <span class="${G.net[i] >= 0 ? '' : 'red'}">${money(G.net[i])}</span></div>
+  return `<div class="seat pos-${pos} ${G.turn === i && !G.over ? 'turn' : ''}"><div class="who">${SEAT[i]}・${WIND[windOf(i)]}${i === G.dealer ? '・莊' : ''} <span class="${G.net[i] >= 0 ? '' : 'red'}">${money(G.net[i])}</span></div>
   <div class="fl">${TS(p.flowers)}</div><div class="melds">${meld}</div><div class="backs">${backs}</div><div class="note">${n} 張</div></div>`;
 }
 function render() {
   const el = $('#gwrap'); if (!el) return;
   const me = G.players[0], act = G.phase === 'act';
-  const river = i => { const ds = G.players[i].discards, last = G.last && G.last.from === i ? ds.length - 1 : -1; return `<div class="river"><div class="lab">${SEAT[i]}打出</div>${ds.map((t, k) => T(t, { cls: k === last ? 'last' : '' })).join('')}</div>`; };
+  const river = i => { const ds = G.players[i].discards, last = G.last && G.last.from === i ? ds.length - 1 : -1; return `<div class="river"><div class="lab">${SEAT[i]}</div>${ds.map((t, k) => T(t, { cls: k === last ? 'last' : '' })).join('')}</div>`; };
   const hint = G.hint, hand = me.hand.map((t, i) => T(t, { click: act, cls: hint && hint.kind === 'h' && hint.idx === i ? 'hint' : '', attr: `data-idx="${i}"` })).join('');
   const dr = me.drawn != null ? T(me.drawn, { click: act, cls: 'drawn ' + (G.fresh ? 'new ' : '') + (hint && hint.kind === 'd' ? 'hint' : ''), attr: 'data-d="1"' }) : '';
   let acts = '';
   if (G.phase === 'act') {
-    acts += `<button class="btn ${G.opts.win ? 'red' : ''}" data-a="win" ${G.opts.win ? '' : 'style="opacity:.55"'}>🙌 胡牌${G.opts.win ? '（自摸）' : ''}</button>`;
+    acts += `<button class="btn ${G.opts.win ? 'red' : ''}" data-a="win" ${G.opts.win ? '' : 'style="opacity:.55"'}>胡牌${G.opts.win ? '（自摸）' : ''}</button>`;
     G.opts.kans.forEach((k, ix) => acts += `<button class="btn cy" data-a="kan" data-ix="${ix}">${k.kind === 'an' ? '暗槓' : '加槓'} ${tname(k.t)}</button>`);
-    acts += `<button class="btn" data-a="hint">💡 提示</button>`;
+    acts += `<button class="btn" data-a="hint">提示</button>`;
   } else if (G.phase === 'claim') {
     const c = G.claim;
-    if (c.win) acts += `<button class="btn red" data-a="win">🔫 胡！</button>`;
+    if (c.win) acts += `<button class="btn red" data-a="win">胡！</button>`;
     if (c.kan) acts += `<button class="btn cy" data-a="kan">槓（你有 3 張${tname(c.t)}）</button>`;
     if (c.pon) acts += `<button class="btn pri" data-a="pon">碰（你有 ${counts(G.players[0].hand)[c.t]} 張${tname(c.t)}）</button>`;
     c.chi.forEach((o, ix) => acts += `<button class="btn cy" data-a="chi" data-ix="${ix}">吃 ${sortT([c.t, ...o]).map(tname).join('')}</button>`);
     acts += `<button class="btn" data-a="pass">過</button>`;
   } else if (!G.over) acts = `<span class="muted">${SEAT[G.turn]}思考中…</span>`;
-  const coach = G.coachOn ? `<div class="coach"><span class="av">🧑‍🏫</span><div id="coachtxt">${G.phase === 'act' || G.phase === 'claim' ? G.coach : '教練：觀察對手的打牌，想想你的牌要怎麼走。'}<div id="wtip" class="note"></div></div></div>` : '';
+  const coach = G.coachOn ? `<div class="coach"><span class="av"></span><div id="coachtxt">${G.phase === 'act' || G.phase === 'claim' ? G.coach : '教練：觀察對手的打牌，想想你的牌要怎麼走。'}<div id="wtip" class="note"></div></div></div>` : '';
   el.innerHTML = `<div class="felt table">
     <div class="info"><span><span class="pill">${WIND[G.quan]}圈</span> <span class="pill">莊：${SEAT[G.dealer]}${G.lian ? `（連 ${G.lian}）` : ''}</span> <span class="pill cy">牌山剩 ${Math.max(0, G.wall.length - 16)}</span></span><span><span class="pill">底${G.base}/台${G.per}</span> <span class="pill ${G.net[0] >= 0 ? 'cy' : 'rd'}">你 ${money(G.net[0])}</span></span></div>
-    ${seatHTML(2, 'top')}${seatHTML(3, 'left')}<div class="center">${river(0)}${river(1)}${river(2)}${river(3)}</div>${seatHTML(1, 'right')}
-    <div class="pos-me seat ${G.turn === 0 && !G.over ? 'turn' : ''}" style="width:100%"><div class="who">你・${WIND[windOf(0)]}${G.dealer === 0 ? ' 👑' : ''}　<span>🌸 ${me.flowers.length ? TS(me.flowers) : '無'}</span></div>
+    ${seatHTML(2, 'top')}${seatHTML(3, 'left')}<div class="center"><div class="rv rv-top">${river(2)}</div><div class="rv rv-left">${river(3)}</div><div class="rv-mid">牌山剩<br><b>${Math.max(0, G.wall.length - 16)}</b></div><div class="rv rv-right">${river(1)}</div><div class="rv rv-me">${river(0)}</div></div>${seatHTML(1, 'right')}
+    <div class="pos-me seat ${G.turn === 0 && !G.over ? 'turn' : ''}" style="width:100%"><div class="who">你・${WIND[windOf(0)]}${G.dealer === 0 ? '・莊' : ''}　<span>花牌：${me.flowers.length ? TS(me.flowers) : '無'}</span></div>
     <div class="mymelds">${me.melds.map(m => `<div class="group">${m.type === 'kan' && m.closed ? T(0, { back: 1 }) + T(m.t) + T(m.t) + T(0, { back: 1 }) : TS(m.tiles)}</div>`).join('')}</div>
     <div class="myhand" id="myhand">${hand}${dr}</div></div></div>
     <div class="actions" id="acts">${acts}</div>${coach}`;
@@ -247,7 +247,7 @@ document.addEventListener('click', e => {
     if (p.drawn === r.t) G.hint = { kind: 'd' }; else G.hint = { kind: 'h', idx: p.hand.indexOf(r.t) };
     render(); return AU.good();
   }
-  if (G.phase === 'act') { if (a === 'win') { if (G.opts.win) return answer({ k: 'win' }); AU.bad(); return toast('❌ 還沒胡！亂喊「詐胡」要賠三家。胡牌 = 5 組 + 1 對'); } if (a === 'kan') return answer(G.opts.kans[+b.dataset.ix]); }
+  if (G.phase === 'act') { if (a === 'win') { if (G.opts.win) return answer({ k: 'win' }); AU.bad(); return toast('還沒胡！亂喊「詐胡」要賠三家。胡牌 = 5 組 + 1 對'); } if (a === 'kan') return answer(G.opts.kans[+b.dataset.ix]); }
   if (G.phase === 'claim') {
     if (a === 'chi') return answer({ k: 'chi', opt: G.claim.chi[+b.dataset.ix] });
     return answer({ k: a });
