@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>麻將速成道場｜30 分鐘學會台灣麻將</title>
+<meta name="claude:search" content="Interactive Taiwanese mahjong (16-tile) learning site with seven stages: tile recognition, chi/pon/kan, winning hands and waits, tai scoring, payout math, a playable game against three computer opponents, and strategy tips. Dark green felt table with gold neon styling, synthesized sound effects, spoken tile names, confetti and XP levels. Also known as a mahjong tutorial or trainer game.">
+<meta name="description" content="互動式台灣麻將學習網站：認牌、吃碰槓、胡牌、算台、算錢、實戰對局，全程音效與語音。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="fx"></canvas>
+<header id="top">
+  <div class="logo"><i class="serif">中</i><span class="serif">麻將速成道場</span></div>
+  <nav id="nav"></nav>
+  <div class="hud">
+    <div id="combo"></div>
+    <div class="lv"><b><span id="lvtxt">Lv.1</span><span id="xptxt">0 XP</span></b><div class="bar"><i id="xpbar"></i></div></div>
+    <button class="iconbtn" id="bSfx" title="音效">🔊</button>
+    <button class="iconbtn" id="bVoice" title="語音報牌">🗣️</button>
+    <button class="iconbtn" id="bMusic" title="背景音樂">🎵</button>
+  </div>
+</header>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+<script src="engine.js"></script>
+<script src="audio.js"></script>
+<script src="core.js"></script>
+<script src="stages.js"></script>
+<script src="game.js"></script>
+<script>boot();</script>
+</body>
+</html>
