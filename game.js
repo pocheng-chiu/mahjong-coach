@@ -211,14 +211,14 @@ function render() {
   const dr = me.drawn != null ? T(me.drawn, { click: act, cls: 'drawn ' + (G.fresh ? 'new ' : '') + (hint && hint.kind === 'd' ? 'hint' : ''), attr: 'data-d="1"' }) : '';
   let acts = '';
   if (G.phase === 'act') {
-    if (G.opts.win) acts += `<button class="btn red" data-a="win">🙌 自摸胡！</button>`;
+    acts += `<button class="btn ${G.opts.win ? 'red' : ''}" data-a="win" ${G.opts.win ? '' : 'style="opacity:.55"'}>🙌 胡牌${G.opts.win ? '（自摸）' : ''}</button>`;
     G.opts.kans.forEach((k, ix) => acts += `<button class="btn cy" data-a="kan" data-ix="${ix}">${k.kind === 'an' ? '暗槓' : '加槓'} ${tname(k.t)}</button>`);
     acts += `<button class="btn" data-a="hint">💡 提示</button>`;
   } else if (G.phase === 'claim') {
     const c = G.claim;
     if (c.win) acts += `<button class="btn red" data-a="win">🔫 胡！</button>`;
-    if (c.kan) acts += `<button class="btn cy" data-a="kan">槓</button>`;
-    if (c.pon) acts += `<button class="btn pri" data-a="pon">碰</button>`;
+    if (c.kan) acts += `<button class="btn cy" data-a="kan">槓（你有 3 張${tname(c.t)}）</button>`;
+    if (c.pon) acts += `<button class="btn pri" data-a="pon">碰（你有 ${counts(G.players[0].hand)[c.t]} 張${tname(c.t)}）</button>`;
     c.chi.forEach((o, ix) => acts += `<button class="btn cy" data-a="chi" data-ix="${ix}">吃 ${sortT([c.t, ...o]).map(tname).join('')}</button>`);
     acts += `<button class="btn" data-a="pass">過</button>`;
   } else if (!G.over) acts = `<span class="muted">${SEAT[G.turn]}思考中…</span>`;
@@ -231,6 +231,10 @@ function render() {
     <div class="myhand" id="myhand">${hand}${dr}</div></div></div>
     <div class="actions" id="acts">${acts}</div>${coach}`;
   G.fresh = false;
+  const key = G.phase + (G.claim ? G.claim.t + ':' + G.claim.from : '') + G.turn + me.hand.length + (me.drawn ?? '');
+  if ((G.phase === 'act' || G.phase === 'claim') && G.lastKey !== key) {
+    G.lastKey = key; AU.tick(4); const a = $('#acts'); if (a) { a.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); a.classList.remove('flash'); void a.offsetWidth; a.classList.add('flash'); }
+  }
 }
 document.addEventListener('click', e => {
   const w = $('#gwrap'); if (!w || !w.contains(e.target)) return;
@@ -243,7 +247,7 @@ document.addEventListener('click', e => {
     if (p.drawn === r.t) G.hint = { kind: 'd' }; else G.hint = { kind: 'h', idx: p.hand.indexOf(r.t) };
     render(); return AU.good();
   }
-  if (G.phase === 'act') { if (a === 'win') return answer({ k: 'win' }); if (a === 'kan') return answer(G.opts.kans[+b.dataset.ix]); }
+  if (G.phase === 'act') { if (a === 'win') { if (G.opts.win) return answer({ k: 'win' }); AU.bad(); return toast('❌ 還沒胡！亂喊「詐胡」要賠三家。胡牌 = 5 組 + 1 對'); } if (a === 'kan') return answer(G.opts.kans[+b.dataset.ix]); }
   if (G.phase === 'claim') {
     if (a === 'chi') return answer({ k: 'chi', opt: G.claim.chi[+b.dataset.ix] });
     return answer({ k: a });
