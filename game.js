@@ -131,7 +131,7 @@ async function resolveClaims(from, t, id) {
   for (const j of order) { if (j === 0) continue; const b = botClaim(j, t, from); if (b) { applyClaim(j, from, t, b); return { by: j }; } }
   return null;
 }
-function claimOpts(j, t, from) { const p = G.players[j], c = counts(p.hand); return { pon: c[t] >= 2, kan: c[t] >= 3, chi: j === (from + 1) % 4 ? chiOpts(p.hand, t) : [] }; }
+function claimOpts(j, t, from) { const p = G.players[j], c = counts(p.hand); const isUp = j === (from + 1) % 4; return { pon: c[t] >= 2, kan: c[t] >= 3 && !isUp, chi: j === (from + 1) % 4 ? chiOpts(p.hand, t) : [] }; }
 function applyClaim(j, from, t, a) {
   const p = G.players[j], rm = x => p.hand.splice(p.hand.indexOf(x), 1); G.players[from].discards.pop();
   if (a.k === 'pon') { rm(t); rm(t); p.melds.push({ type: 'pon', t, tiles: [t, t, t], closed: false }); }

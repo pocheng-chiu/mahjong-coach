@@ -72,7 +72,7 @@ function s2learn(el) {
   <h2 class="sec serif">規則速記</h2>
   <div class="grid g2"><div class="card"><b class="gold">吃</b><ul class="clean"><li>只能吃<b class="k">上家</b>（你左手邊的人）剛打的牌</li><li>只能組<b class="k">順子</b></li><li>吃完要打一張牌，<b class="k">失去門清</b></li></ul></div>
   <div class="card"><b class="gold">碰</b><ul class="clean"><li><b class="k">任何人</b>打的牌，你有一對就能碰</li><li>組成刻子，碰完換你打牌，順序跳到你下家</li><li>碰三元牌、圈風、門風 <b class="k">+1 台</b></li></ul></div>
-  <div class="card"><b class="gold">槓</b><ul class="clean"><li><b>明槓</b>：別人打的，你有 3 張</li><li><b>暗槓</b>：自己摸到 4 張（不算破門清）</li><li><b>加槓</b>：已碰的，又摸到第 4 張</li><li>槓完<b class="k">從牌尾補一張</b></li></ul></div>
+  <div class="card"><b class="gold">槓</b><ul class="clean"><li><b>明槓</b>：對家、下家打的，你有 3 張（<b class="k">上家打的不能槓</b>，只能碰）</li><li><b>暗槓</b>：自己摸到 4 張（不算破門清）</li><li><b>加槓</b>：已碰的，又摸到第 4 張</li><li>槓完<b class="k">從牌尾補一張</b></li></ul></div>
   <div class="card"><b class="gold">優先順序</b><p style="font-size:20px;margin:6px 0"><b class="red">胡</b> ＞ <b class="gold">碰 / 槓</b> ＞ <b class="cyan">吃</b></p><p class="muted">同一張牌，有人要胡就先給胡；其次是碰、槓；最後才輪到吃。</p></div></div>
   <div style="text-align:center;margin-top:20px"><button class="btn pri" id="go2">練習 10 題 </button></div>`;
   on(el, 'click', '.flipcard', c => { c.classList.toggle('on'); AU.flip(); });
@@ -128,12 +128,12 @@ function genClaim() {
     if (suitOf(n) === su && Math.abs(numOf(n) - numOf(t)) <= 2) continue; noise.push(n);
   }
   const hand = sortT(h.concat(noise.slice(0, Math.max(3, 8 - h.length))));
-  const c = counts(hand), pon = c[t] >= 2, kan = c[t] >= 3;
+  const c = counts(hand), pon = c[t] >= 2, kan = c[t] >= 3 && !up;
   const chiOK = up && t < 27 && ((c[t - 2] && c[t - 1] && numOf(t) >= 2) || (c[t - 1] && c[t + 1] && numOf(t) >= 1 && numOf(t) <= 7) || (c[t + 1] && c[t + 2] && numOf(t) <= 6));
   let ans = 4, ex = '手上沒有對子也沒有能接成順子的牌，不能吃碰。';
   if (kan) { ans = 3; ex = '手上有 3 張一樣的，可以<b>槓</b>（也可以選擇只碰）。'; }
   else if (chiOK && pon) { ans = 2; ex = '有一對可以碰；又是上家打的，也能吃，兩者都行！'; }
-  else if (pon) { ans = 1; ex = '手上有一對 可以<b>碰</b>。' + (up ? '' : ' 不是上家打的，所以不能吃。'); }
+  else if (pon) { ans = 1; ex = (c[t] >= 3 && up ? '手上有 3 張，但這是<b>上家打的牌，不能槓</b>，只能碰。' : '手上有一對 可以<b>碰</b>。') + (up ? '' : ' 不是上家打的，所以不能吃。'); }
   else if (chiOK) { ans = 0; ex = '上家打的牌，能和手上兩張接成順子 可以<b>吃</b>。'; }
   else if (!up && t < 27 && ((c[t - 1] && c[t + 1]) || (c[t + 1] && c[t + 2]) || (c[t - 2] && c[t - 1]))) ex = '雖然手上有能接成順子的牌，但<b>不是上家打的，不能吃</b>！（吃只限上家）';
   return { text: `<b class="gold">${up ? '上家' : '對家'}</b>打出 <b class="gold">${tname(t)}</b>，你可以？`, html: `<div style="display:flex;gap:22px;align-items:flex-end;flex-wrap:wrap;justify-content:center"><div><div class="note">你的手牌</div><div class="row" style="--tw:34px">${TS(hand, { size: 'sm' })}</div></div><div><div class="note">打出</div>${T(t, { size: 'lg', cls: 'hint' })}</div></div>`, opts: ['只能吃', '只能碰', '吃或碰都可以', '可以槓', '都不行'], ans, explain: ex };
