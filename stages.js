@@ -38,7 +38,7 @@ function s1learn(el) {
   ${G.map(g => `<h2 class="sec serif">${g.n} <span class="pill">${g.c}</span></h2><div class="card"><div class="tilegrid" style="--tw:clamp(36px,8vw,58px)">${TS(g.tiles, { click: 1 })}</div></div>`).join('')}
   <div class="tip ok"><b>總共 = 108（數字牌）+ 28（字牌）+ 8（花）= 144 張</b>。打牌時真正用到的是 136 張（花牌只用來補牌、算台）。</div>
   <div class="tip"><b>數字牌（萬筒條）才能組「順子」</b>；字牌（風、三元）只能組「刻子」或當眼睛。</div>
-  <div style="text-align:center;margin-top:20px"><button class="btn pri" id="go2">練習：找牌挑戰 →</button></div>`;
+  <div style="text-align:center;margin-top:20px"><button class="btn pri" id="go2">練習：找牌挑戰 </button></div>`;
   on(el, 'click', '.tile', tl => {
     const t = +tl.dataset.t; AU.clack(); AU.say(tname(t));
     $('#info', el).innerHTML = `<div>${T(t, { size: 'xl', cls: 'pop' })}</div><div><h3 class="serif">${tname(t)}</h3><span class="pill">${t >= 34 ? '全副只有 1 張' : '全副有 4 張'}</span><p>${hookOf(t)}</p></div>`;
@@ -66,7 +66,7 @@ function s2learn(el) {
     { n: '刻子', t: [13, 13, 13], d: '<b>三張一模一樣</b>。字牌只能組刻子。碰別人的牌就是組成刻子。' },
     { n: '槓子', t: [32, 32, 32, 32], d: '<b>四張一模一樣</b>。算一組，但要<b>從牌尾補一張</b>。' },
     { n: '眼睛（對子）', t: [22, 22], d: '<b>兩張一樣</b>。一手牌只能有一對眼睛，胡牌時必須剛好有一對。' }];
-  el.innerHTML = `<h2 class="sec serif">四種積木（點卡片翻面）</h2><div class="grid g2">${C.map((c, i) => `<div class="flipcard" data-i="${i}"><div class="in"><div class="f"><b class="serif" style="font-size:22px">${c.n}</b><div class="row" style="--tw:44px;margin-top:8px">${TS(c.t)}</div><span class="note" style="margin-top:8px">點我翻面 ↻</span></div><div class="b">${c.d}</div></div></div>`).join('')}</div>
+  el.innerHTML = `<h2 class="sec serif">四種積木（點卡片翻面）</h2><div class="grid g2">${C.map((c, i) => `<div class="flipcard" data-i="${i}"><div class="in"><div class="f"><b class="serif" style="font-size:22px">${c.n}</b><div class="row" style="--tw:44px;margin-top:8px">${TS(c.t)}</div><span class="note" style="margin-top:8px">點我翻面 </span></div><div class="b">${c.d}</div></div></div>`).join('')}</div>
   <h2 class="sec serif">吃・碰・槓 模擬器</h2>
   <div class="card"><div class="tabs" id="simtabs"><button data-k="chi" class="on">吃</button><button data-k="pon">碰</button><button data-k="kan">槓</button></div><div id="sim"></div></div>
   <h2 class="sec serif">規則速記</h2>
@@ -74,13 +74,13 @@ function s2learn(el) {
   <div class="card"><b class="gold">碰</b><ul class="clean"><li><b class="k">任何人</b>打的牌，你有一對就能碰</li><li>組成刻子，碰完換你打牌，順序跳到你下家</li><li>碰三元牌、圈風、門風 <b class="k">+1 台</b></li></ul></div>
   <div class="card"><b class="gold">槓</b><ul class="clean"><li><b>明槓</b>：別人打的，你有 3 張</li><li><b>暗槓</b>：自己摸到 4 張（不算破門清）</li><li><b>加槓</b>：已碰的，又摸到第 4 張</li><li>槓完<b class="k">從牌尾補一張</b></li></ul></div>
   <div class="card"><b class="gold">優先順序</b><p style="font-size:20px;margin:6px 0"><b class="red">胡</b> ＞ <b class="gold">碰 / 槓</b> ＞ <b class="cyan">吃</b></p><p class="muted">同一張牌，有人要胡就先給胡；其次是碰、槓；最後才輪到吃。</p></div></div>
-  <div style="text-align:center;margin-top:20px"><button class="btn pri" id="go2">練習 10 題 →</button></div>`;
+  <div style="text-align:center;margin-top:20px"><button class="btn pri" id="go2">練習 10 題 </button></div>`;
   on(el, 'click', '.flipcard', c => { c.classList.toggle('on'); AU.flip(); });
   const sim = k => {
     const SC = {
-      chi: { hand: P('45m28p77s1z'), hl: [0, 1], d: 2, who: '上家', say: '吃', res: [2, 3, 4], text: '你手上有 <b>四萬、五萬</b>，上家打出 <b>三萬</b> → 喊「吃」，組成順子 345 萬。' },
-      pon: { hand: P('3m77s5p9p1z6s'), hl: [1, 2], d: 24, who: '對家', say: '碰', res: [24, 24, 24], text: '你手上有一對 <b>七條</b>，對家打出 <b>七條</b> → 喊「碰」，組成刻子。<br>（任何人打的都能碰，不限上家）' },
-      kan: { hand: P('3m6p777z').concat(P('1m')), hl: [2, 3, 4], d: 33, who: '下家', say: '槓', res: [33, 33, 33, 33], text: '你手上有三張 <b>白板</b>，下家打出第四張 → 喊「槓」，然後<b>從牌尾補一張</b>。' }
+      chi: { hand: P('45m28p77s1z'), hl: [0, 1], d: 2, who: '上家', say: '吃', res: [2, 3, 4], text: '你手上有 <b>四萬、五萬</b>，上家打出 <b>三萬</b> 喊「吃」，組成順子 345 萬。' },
+      pon: { hand: P('3m77s5p9p1z6s'), hl: [1, 2], d: 24, who: '對家', say: '碰', res: [24, 24, 24], text: '你手上有一對 <b>七條</b>，對家打出 <b>七條</b> 喊「碰」，組成刻子。<br>（任何人打的都能碰，不限上家）' },
+      kan: { hand: P('3m6p777z').concat(P('1m')), hl: [2, 3, 4], d: 33, who: '下家', say: '槓', res: [33, 33, 33, 33], text: '你手上有三張 <b>白板</b>，下家打出第四張 喊「槓」，然後<b>從牌尾補一張</b>。' }
     }[k];
     const host = $('#sim', el); let done = false;
     const hand = SC.hand;
@@ -133,8 +133,8 @@ function genClaim() {
   let ans = 4, ex = '手上沒有對子也沒有能接成順子的牌，不能吃碰。';
   if (kan) { ans = 3; ex = '手上有 3 張一樣的，可以<b>槓</b>（也可以選擇只碰）。'; }
   else if (chiOK && pon) { ans = 2; ex = '有一對可以碰；又是上家打的，也能吃，兩者都行！'; }
-  else if (pon) { ans = 1; ex = '手上有一對 → 可以<b>碰</b>。' + (up ? '' : ' 不是上家打的，所以不能吃。'); }
-  else if (chiOK) { ans = 0; ex = '上家打的牌，能和手上兩張接成順子 → 可以<b>吃</b>。'; }
+  else if (pon) { ans = 1; ex = '手上有一對 可以<b>碰</b>。' + (up ? '' : ' 不是上家打的，所以不能吃。'); }
+  else if (chiOK) { ans = 0; ex = '上家打的牌，能和手上兩張接成順子 可以<b>吃</b>。'; }
   else if (!up && t < 27 && ((c[t - 1] && c[t + 1]) || (c[t + 1] && c[t + 2]) || (c[t - 2] && c[t - 1]))) ex = '雖然手上有能接成順子的牌，但<b>不是上家打的，不能吃</b>！（吃只限上家）';
   return { text: `<b class="gold">${up ? '上家' : '對家'}</b>打出 <b class="gold">${tname(t)}</b>，你可以？`, html: `<div style="display:flex;gap:22px;align-items:flex-end;flex-wrap:wrap;justify-content:center"><div><div class="note">你的手牌</div><div class="row" style="--tw:34px">${TS(hand, { size: 'sm' })}</div></div><div><div class="note">打出</div>${T(t, { size: 'lg', cls: 'hint' })}</div></div>`, opts: ['只能吃', '只能碰', '吃或碰都可以', '可以槓', '都不行'], ans, explain: ex };
 }
@@ -156,10 +156,10 @@ function s3learn(el) {
     <p style="font-size:20px;text-align:center"><b class="gold">16 張手牌 + 摸到 1 張 = 17 張</b> ＝ <b class="cyan">5 組面子</b> ＋ <b class="red">1 對眼睛</b></p>
     <div style="text-align:center"><div class="row" id="demo" style="justify-content:center;--tw:clamp(24px,5vw,40px);margin:12px 0">${TS(sortT(demo))}</div><button class="btn pri" id="dm">拆給我看</button></div></div>
   <h2 class="sec serif">聽牌：差一張就胡</h2><p class="muted">手上 16 張、再來一張就能胡，叫「聽牌」。聽的那張叫「聽牌張」。常見 5 種聽法：</p>
-  <div class="grid g2">${WT.map(w => `<div class="card"><b class="gold">${w.n}</b><div style="display:flex;align-items:flex-end;gap:14px;margin:8px 0;flex-wrap:wrap"><div class="row" style="--tw:38px">${TS(w.fr, { size: 'md' })}</div><b class="cyan">→ 等</b><div class="row" style="--tw:38px">${TS(w.w, { size: 'md', cls: 'wait' })}</div></div><div style="font-size:14px">${w.d}</div></div>`).join('')}</div>
+  <div class="grid g2">${WT.map(w => `<div class="card"><b class="gold">${w.n}</b><div style="display:flex;align-items:flex-end;gap:14px;margin:8px 0;flex-wrap:wrap"><div class="row" style="--tw:38px">${TS(w.fr, { size: 'md' })}</div><b class="cyan"> 等</b><div class="row" style="--tw:38px">${TS(w.w, { size: 'md', cls: 'wait' })}</div></div><div style="font-size:14px">${w.d}</div></div>`).join('')}</div>
   <div class="tip warn"><b>詐胡：</b>沒胡就喊胡（或牌型其實沒完成）叫「詐胡」，通常要<b>賠三家</b>！喊胡之前請務必數一次：5 組 + 1 對。</div>
   <div class="tip"><b>新手祕訣：</b>聽牌時盡量選<b>兩面聽</b>（可胡張數最多），並且記得「已經看到幾張」——自己手上和桌上已出現的牌，就不會再來了。</div>
-  <div style="text-align:center;margin-top:20px"><button class="btn pri" id="go2">練習：拆牌 →</button></div>`;
+  <div style="text-align:center;margin-top:20px"><button class="btn pri" id="go2">練習：拆牌 </button></div>`;
   $('#dm', el).onclick = async () => {
     const box = $('#demo', el); $('#dm', el).disabled = true; AU.whoosh(); box.innerHTML = '';
     for (let i = 0; i < 5; i++) { await sleep(520); box.insertAdjacentHTML('beforeend', `<div class="group c${i} pop" style="--tw:inherit">${TS(sets[i])}</div>`); AU.tick(i); }
@@ -171,7 +171,7 @@ function s3learn(el) {
 function isSeq3(a, b, c) { return a < 27 && b === a + 1 && c === a + 2 && suitOf(a) === suitOf(c); }
 function s3split(el, ctx) {
   const N = 5; let round = 0, solved = 0;
-  function endSplit() { setStar('s3', 'split', solved >= N ? 3 : solved >= 3 ? 2 : 1); gain(20); el.innerHTML = `<div class="qwrap"><div class="card glow result"><div class="big">${solved} / ${N}</div><p>拆解了 ${solved} 手牌。${solved >= 4 ? '你已經能一眼看出面子與眼睛了！' : '多練幾次就會更快。'}</p><button class="btn" id="ag">再練一次</button> <button class="btn pri" id="nx">下一個：聽牌練習 →</button></div></div>`; el.onclick = null; $('#ag', el).onclick = () => s3split(el, ctx); $('#nx', el).onclick = () => $$('#tabs button')[2].click(); }
+  function endSplit() { setStar('s3', 'split', solved >= N ? 3 : solved >= 3 ? 2 : 1); gain(20); el.innerHTML = `<div class="qwrap"><div class="card glow result"><div class="big">${solved} / ${N}</div><p>拆解了 ${solved} 手牌。${solved >= 4 ? '你已經能一眼看出面子與眼睛了！' : '多練幾次就會更快。'}</p><button class="btn" id="ag">再練一次</button> <button class="btn pri" id="nx">下一個：聽牌練習 </button></div></div>`; el.onclick = null; $('#ag', el).onclick = () => s3split(el, ctx); $('#nx', el).onclick = () => $$('#tabs button')[2].click(); }
   function newRound() {
     const st = genStructure(pick(['plain', 'plain', 'pinghu', 'qing', 'hun']));
     const hand = sortT(structTiles(st)); let groups = [], sel = new Set(), hasPair = false;
@@ -184,7 +184,7 @@ function s3split(el, ctx) {
       <div class="row" style="justify-content:center;--tw:clamp(24px,5.2vw,44px);min-height:70px">${hand.map((t, i) => u.has(i) ? '' : T(t, { click: 1, cls: sel.has(i) ? 'sel' : '', attr: `data-i="${i}"` })).join('')}</div>
       <div style="margin:10px 0;min-height:40px;color:#ffb347;font-weight:800" id="msg">${msg || ''}</div>
       <div class="row" style="justify-content:center;gap:8px;--tw:clamp(20px,4vw,34px)">${groups.map((g, gi) => `<div class="group ${g.length === 2 ? 'pair c5' : 'c' + (gi % 5)}">${g.map(i => T(hand[i])).join('')}</div>`).join('')}</div>
-      <div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn cy" id="mkpair" ${sel.size === 2 ? '' : 'disabled'}>成為眼睛</button><button class="btn" id="reset">↺ 重來</button><button class="btn" id="show">看答案</button></div></div></div>`;
+      <div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn cy" id="mkpair" ${sel.size === 2 ? '' : 'disabled'}>成為眼睛</button><button class="btn" id="reset"> 重來</button><button class="btn" id="show">看答案</button></div></div></div>`;
       el.onclick = e => {
         const tl = e.target.closest('.tile.click'); if (!tl) return;
         const i = +tl.dataset.i; AU.click(); sel.has(i) ? sel.delete(i) : sel.add(i);
@@ -223,7 +223,7 @@ function s3wait(el, ctx) {
     }
   }
   function nr() {
-    if (round >= N) { setStar('s3', 'wait', score >= N ? 3 : score >= 4 ? 2 : 1); gain(score * 5); el.innerHTML = `<div class="qwrap"><div class="card glow result"><div class="big">${score} / ${N}</div><p>${score >= 4 ? '聽牌眼光不錯！' : '多練幾次，會越來越快。'}</p><button class="btn pri" id="a">再玩一次</button> <button class="btn cy" id="nx">下一個：秒判胡牌 →</button></div></div>`; $('#a', el).onclick = () => s3wait(el, ctx); $('#nx', el).onclick = () => $$('#tabs button')[3].click(); return; }
+    if (round >= N) { setStar('s3', 'wait', score >= N ? 3 : score >= 4 ? 2 : 1); gain(score * 5); el.innerHTML = `<div class="qwrap"><div class="card glow result"><div class="big">${score} / ${N}</div><p>${score >= 4 ? '聽牌眼光不錯！' : '多練幾次，會越來越快。'}</p><button class="btn pri" id="a">再玩一次</button> <button class="btn cy" id="nx">下一個：秒判胡牌 </button></div></div>`; $('#a', el).onclick = () => s3wait(el, ctx); $('#nx', el).onclick = () => $$('#tabs button')[3].click(); return; }
     const q = genW(), pickd = new Set(); let done = false;
     const palette = [[0, 9], [9, 18], [18, 27], [27, 34]].map(([a, b]) => `<div class="row" style="justify-content:center;--tw:clamp(24px,4.6vw,38px)">${Array.from({ length: b - a }, (_, i) => T(a + i, { click: 1, attr: 'data-p="1"' })).join('')}</div>`).join('');
     el.innerHTML = `<div class="qwrap" style="max-width:900px"><div class="qhead"><b>聽牌練習</b><div class="bar"><i style="width:${round / N * 100}%"></i></div><span class="pill">${round + 1}/${N}</span></div>
@@ -238,7 +238,7 @@ function s3wait(el, ctx) {
       $$('[data-p]', el).forEach(tl => { const t = +tl.dataset.t; tl.classList.remove('sel'); if (q.w.includes(t)) tl.classList.add(pickd.has(t) ? 'good' : 'wait'); else if (pickd.has(t)) tl.classList.add('bad'); });
       if (right) { score++; AU.good(); hit($('#ok', el)); FX.at($('#ok', el), 30); } else { AU.bad(); miss(); }
       $('#res', el).innerHTML = `<div class="explain">${right ? '完全正確！' : '正解是（發光的牌）：'} <b class="gold">${q.w.map(tname).join('、')}</b></div>`;
-      $('#ok', el).textContent = round + 1 >= N ? '看成績' : '下一題 →';
+      $('#ok', el).textContent = round + 1 >= N ? '看成績' : '下一題 ';
     };
   }
   nr();
@@ -293,9 +293,9 @@ VIEWS.s4 = app => stageShell(app, 's4', '贏錢靠台數。先看懂這張台數
 function s4learn(el) {
   const cats = [...new Set(TAI.map(r => r[0]))];
   el.innerHTML = `<div class="tip ok"><b>速記公式：</b>一手牌的台數 = 莊/連莊 + 門清/自摸 + 牌型 + 風牌/三元牌 + 花牌。<br><b>最常見的好牌：</b>門清自摸 3 台；加碰碰胡 4 台 = 7 台；清一色 8 台起跳。</div>
-  ${cats.map(c => `<h2 class="sec serif">${c}</h2><div class="card" style="padding:4px 10px"><table class="taitable">${TAI.map((r, i) => r[0] === c ? `<tr class="${r[4] ? 'ex' : ''}" data-i="${i}"><td style="width:110px"><b>${r[1]}</b></td><td style="width:80px"><span class="tai ${taiCls(r[2])}">${r[2] === 'n' ? '2N' : r[2]} 台</span></td><td style="font-size:14px">${r[3]}${r[4] ? ' <span class="pill cy">看範例 ▾</span>' : ''}</td></tr>` : '').join('')}</table></div>`).join('')}
+  ${cats.map(c => `<h2 class="sec serif">${c}</h2><div class="card" style="padding:4px 10px"><table class="taitable">${TAI.map((r, i) => r[0] === c ? `<tr class="${r[4] ? 'ex' : ''}" data-i="${i}"><td style="width:110px"><b>${r[1]}</b></td><td style="width:80px"><span class="tai ${taiCls(r[2])}">${r[2] === 'n' ? '2N' : r[2]} 台</span></td><td style="font-size:14px">${r[3]}${r[4] ? ' <span class="pill cy">看範例 </span>' : ''}</td></tr>` : '').join('')}</table></div>`).join('')}
   <div class="tip warn"><b>本站不計：</b>天胡 / 地胡 / 人胡 / 七搶一 等罕見台型。上桌前跟牌友確認：是否有「獨聽」「十六不搭」等地方規則。</div>
-  <div style="text-align:center;margin-top:20px"><button class="btn pri" id="go2">來算算看 →</button></div>`;
+  <div style="text-align:center;margin-top:20px"><button class="btn pri" id="go2">來算算看 </button></div>`;
   on(el, 'click', 'tr.ex', tr => {
     const nx = tr.nextElementSibling; AU.flip();
     if (nx && nx.classList.contains('exrow')) return nx.remove();
@@ -322,7 +322,7 @@ function renderPuzzle(p) {
 function s4play(el, ctx) {
   const N = 6; let round = 0, score = 0;
   function nr() {
-    if (round >= N) { setStar('s4', 'tai', score >= N ? 3 : score >= 4 ? 2 : 1); gain(score * 6); AU.win(); FX.rain(80); el.innerHTML = `<div class="qwrap"><div class="card glow result"><div class="big">${score} / ${N}</div><p>${score >= 4 ? '算台能力 OK！' : '再多看台數表，多練幾次。'}</p><button class="btn pri" id="a">再來一輪</button> ${ctx.next ? `<button class="btn cy" id="nx">${ctx.next.label} →</button>` : ''}</div></div>`; $('#a', el).onclick = () => s4play(el, ctx); if (ctx.next) $('#nx', el).onclick = ctx.next.fn; return; }
+    if (round >= N) { setStar('s4', 'tai', score >= N ? 3 : score >= 4 ? 2 : 1); gain(score * 6); AU.win(); FX.rain(80); el.innerHTML = `<div class="qwrap"><div class="card glow result"><div class="big">${score} / ${N}</div><p>${score >= 4 ? '算台能力 OK！' : '再多看台數表，多練幾次。'}</p><button class="btn pri" id="a">再來一輪</button> ${ctx.next ? `<button class="btn cy" id="nx">${ctx.next.label} </button>` : ''}</div></div>`; $('#a', el).onclick = () => s4play(el, ctx); if (ctx.next) $('#nx', el).onclick = ctx.next.fn; return; }
     const p = genTaiPuzzle(round < 2 ? 1 : 2), truth = {}; p.result.items.forEach(i => truth[i.key] = i.tai);
     const sel = new Set(); let flowerN = 0, done = false;
     el.innerHTML = `<div class="qwrap" style="max-width:900px"><div class="qhead"><b>算台挑戰</b><div class="bar"><i style="width:${round / N * 100}%"></i></div><span class="pill">${round + 1}/${N}</span></div>
@@ -347,7 +347,7 @@ function s4play(el, ctx) {
       if (ok) { score++; AU.good(); hit($('#ok', el)); } else { AU.bad(); miss(); }
       $('#res', el).innerHTML = `<div class="explain">${ok ? '全對！' : '綠色＝答對，紅色＝多選，橘色閃爍＝漏掉。'}</div><div class="bd">${r.items.map((i, k) => `<div style="animation-delay:${k * .1}s"><span>${i.key} <span class="note">${i.desc}</span></span><b>${i.tai} 台</b></div>`).join('')}<div class="tot"><span>合計</span><b>${r.total} 台</b></div></div>`;
       r.items.forEach((_, k) => setTimeout(() => AU.tick(k), k * 100));
-      $('#ok', el).textContent = round + 1 >= N ? '看成績' : '下一題 →';
+      $('#ok', el).textContent = round + 1 >= N ? '看成績' : '下一題 ';
     };
   }
   nr();
@@ -367,7 +367,7 @@ function s5learn(el) {
   <span>誰是莊家</span><select id="dl" class="sel"><option value="0">我</option><option value="1">下家</option><option value="2">對家</option><option value="3">上家</option></select>
   <span>連莊</span><select id="ln" class="sel">${[0, 1, 2, 3, 4].map(n => `<option>${n}</option>`).join('')}</select></div></div></div>
   <div class="card" style="margin-top:14px"><div id="calc"></div></div>
-  <div style="text-align:center;margin-top:20px"><button class="btn pri" id="go2">練習 8 題 →</button></div>`;
+  <div style="text-align:center;margin-top:20px"><button class="btn pri" id="go2">練習 8 題 </button></div>`;
   const names = ['你', '下家', '對家', '上家'];
   const calc = () => {
     const [b, pr] = $('#stk', el).value.split('/').map(Number), tai = +$('#tai', el).value, how = $('#how', el).value, dl = +$('#dl', el).value, ln = dl === 0 ? 0 : 0;

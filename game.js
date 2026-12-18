@@ -169,7 +169,7 @@ function winRound(w, tile, zimo, from) {
   ${p.flowers.length ? `<div class="row" style="justify-content:center;--tw:24px">${TS(p.flowers)}</div>` : ''}
   <div class="bd" id="bd">${r.items.length ? '' : '<div>無台（平胡以外沒有任何台）<b>0</b></div>'}</div>
   <div class="note" id="nt"></div><div class="pay" id="pay"></div>
-  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px"><button class="btn pri" id="nr">▶ 下一局</button><button class="btn" id="qt">結束</button></div></div>`;
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px"><button class="btn pri" id="nr"> 下一局</button><button class="btn" id="qt">結束</button></div></div>`;
   document.body.appendChild(modal);
   const bd = $('#bd', modal);
   r.items.forEach((it, k) => setTimeout(() => { bd.insertAdjacentHTML('beforeend', `<div><span>${it.key} <span class="note">${it.desc}</span></span><b>${it.tai} 台</b></div>`); AU.tick(k); }, 500 + k * 380));
@@ -189,7 +189,7 @@ function winRound(w, tile, zimo, from) {
 function endDraw(id) {
   if (G.over) return; G.over = true; G.phase = 'over'; AU.lose(); render();
   const modal = document.createElement('div'); modal.className = 'modal';
-  modal.innerHTML = `<div class="panel"><h2 class="serif">流局</h2><p>牌山摸完了，沒有人胡。莊家連莊（連 ${G.lian + 1}）。</p><button class="btn pri" id="nr">▶ 下一局</button> <button class="btn" id="qt">結束</button></div>`;
+  modal.innerHTML = `<div class="panel"><h2 class="serif">流局</h2><p>牌山摸完了，沒有人胡。莊家連莊（連 ${G.lian + 1}）。</p><button class="btn pri" id="nr"> 下一局</button> <button class="btn" id="qt">結束</button></div>`;
   document.body.appendChild(modal);
   $('#nr', modal).onclick = () => { modal.remove(); G.lian++; newRound(G.el); };
   $('#qt', modal).onclick = () => { modal.remove(); G.id++; gameSetup(G.el); };
@@ -257,5 +257,5 @@ document.addEventListener('mouseover', e => {
   const tl = e.target.closest('#myhand .tile'); if (!tl || G.phase !== 'act' || !G.coachOn) return;
   const p = G.players[0], all = handOf(p), t = +tl.dataset.t, rest = all.slice(); rest.splice(rest.indexOf(t), 1);
   const w = waitsOf(rest, p.melds.length, mTiles(p)), tip = $('#wtip');
-  if (tip) tip.innerHTML = `打 <b>${tname(t)}</b> → ${w.length ? `聽牌！等 <b class="gold">${w.map(tname).join('、')}</b>` : '還沒聽牌'}`;
+  if (tip) tip.innerHTML = `打 <b>${tname(t)}</b> ${w.length ? `聽牌！等 <b class="gold">${w.map(tname).join('、')}</b>` : '還沒聽牌'}`;
 });

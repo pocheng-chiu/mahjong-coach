@@ -98,7 +98,7 @@ const STAGES = [
   { id: 's3', no: 3, icon: '', name: '胡牌與聽牌', desc: '5 組＋1 對、拆牌、看出自己聽什麼', time: '8 分鐘', keys: ['split', 'wait', 'judge'] },
   { id: 's4', no: 4, icon: '', name: '算台數', desc: '門清、自摸、碰碰胡、清一色… 一眼算出幾台', time: '8 分鐘', keys: ['tai'] },
   { id: 's5', no: 5, icon: '', name: '算錢', desc: '底/台、放槍、自摸、莊家連莊怎麼付', time: '5 分鐘', keys: ['quiz'] },
-  { id: 's6', no: 6, icon: '', name: '實戰演練', desc: '跟 3 位電腦對手打整局，教練即時提示', time: '∞', keys: ['win'] },
+  { id: 's6', no: 6, icon: '', name: '實戰演練', desc: '跟 3 位電腦對手打整局，教練即時提示', time: '不限時', keys: ['win'] },
   { id: 's7', no: 7, icon: '', name: '贏錢心法', desc: '防守、進攻、看牌技巧與新手地雷', time: '3 分鐘', keys: ['read'] }
 ];
 const TITLES = ['麻將小白', '摸牌新手', '吃碰學徒', '聽牌達人', '台數博士', '莊家預備役', '賭神候補', '麻將之神'];
@@ -120,11 +120,11 @@ function miss() { combo = 0; $('#combo').classList.remove('show'); }
 function hud() {
   const l = lvlOf(S.xp), pr = (S.xp % 120) / 120 * 100;
   $('#lvtxt').textContent = `Lv.${l} ${TITLES[Math.min(l - 1, 7)]}`; $('#xptxt').textContent = S.xp + ' XP'; $('#xpbar').style.width = pr + '%';
-  $$('#nav button[data-go]').forEach(b => { const s = STAGES.find(x => x.id === b.dataset.go); if (s) { const st = stageStars(s); b.querySelector('.done').textContent = st >= 2 ? ' ✓' : ''; } });
+  $$('#nav button[data-go]').forEach(b => { const s = STAGES.find(x => x.id === b.dataset.go); if (s) { const st = stageStars(s); b.querySelector('.done').textContent = st >= 2 ? '（完成）' : ''; } });
 }
 
 /* ---------- 測驗引擎 ---------- */
-// gen(i) → { text, html, opts:[], ans, explain, say, choices:[tile], listen }
+// gen(i) { text, html, opts:[], ans, explain, say, choices:[tile], listen }
 function quiz(el, { n = 10, gen, stage, key, pass = 8, title = '', next }) {
   let i = 0, score = 0, locked = false;
   const t0 = Date.now();
@@ -143,7 +143,7 @@ function quiz(el, { n = 10, gen, stage, key, pass = 8, title = '', next }) {
       if (ok) { score++; AU.good(); hit(anchor); } else { AU.bad(); miss(); if (anchor) anchor.classList.add('shake'); }
       const ex = $('#ex', el); if (q.explain) ex.innerHTML = `<div class="explain">${ok ? '答對了！' : '再想想：'} ${q.explain}</div>`;
       if (ok && !q.explain) setTimeout(() => { i++; show(); }, 600);
-      else ex.insertAdjacentHTML('beforeend', `<div style="margin-top:14px"><button class="btn pri" id="nx">${i + 1 >= n ? '看成績' : '下一題 →'}</button></div>`), $('#nx', el).onclick = () => { i++; show(); };
+      else ex.insertAdjacentHTML('beforeend', `<div style="margin-top:14px"><button class="btn pri" id="nx">${i + 1 >= n ? '看成績' : '下一題 '}</button></div>`), $('#nx', el).onclick = () => { i++; show(); };
     };
     if (q.choices) $$('.tile', el).forEach(tl => tl.onclick = () => { const t = +tl.dataset.t; AU.clack(); const ok = t === q.ans; tl.classList.add(ok ? 'good' : 'bad'); if (!ok) $$('.tile', el).forEach(x => +x.dataset.t === q.ans && x.classList.add('good')); finish(ok, tl); });
     else $$('.opt', el).forEach(b => b.onclick = () => { const k = +b.dataset.k, ok = k === q.ans; b.classList.add(ok ? 'right' : 'wrong'); if (!ok) $$('.opt', el)[q.ans].classList.add('right'); finish(ok, b); });
@@ -154,9 +154,9 @@ function quiz(el, { n = 10, gen, stage, key, pass = 8, title = '', next }) {
     const xp = score * 4 + (perfect ? 25 : 0); gain(xp);
     if (ok) { AU.win(); FX.rain(perfect ? 160 : 80); callfx(perfect ? '滿分!' : '過關!'); } else AU.lose();
     el.innerHTML = `<div class="qwrap"><div class="card glow result rise"><div class="big">${score} / ${n}</div>
-      <div class="stars" style="font-size:34px">${[1, 2, 3].map(k => k <= stars ? '<b>★</b>' : '★').join('')}</div>
+      <div class="gold" style="font-size:22px;font-weight:900">評價 ${stars} / 3</div>
       <p>${perfect ? '完美無缺！你已經是高手了 ' : ok ? '過關！再多練幾次就能滿分' : '還差一點，看完解說再挑戰一次！'}</p><p class="muted">花了 ${sec} 秒・獲得 ${xp} XP</p>
-      <button class="btn pri" id="again">再玩一次</button> ${next ? `<button class="btn cy" id="nextb">${next.label} →</button>` : ''}</div></div>`;
+      <button class="btn pri" id="again">再玩一次</button> ${next ? `<button class="btn cy" id="nextb">${next.label} </button>` : ''}</div></div>`;
     $('#again', el).onclick = () => quiz(el, { n, gen, stage, key, pass, title, next });
     if (next) $('#nextb', el).onclick = next.fn;
   }
@@ -175,7 +175,7 @@ function route() {
 }
 function stageShell(app, id, sub, tabs, start = 0) {
   const s = STAGES.find(x => x.id === id);
-  app.innerHTML = `<div class="stage-head rise"><div><div class="badge">STAGE ${s.no} ・ 約 ${s.time}</div><h1 class="serif">${s.name}</h1></div><div class="muted" style="max-width:520px">${sub}</div></div>
+  app.innerHTML = `<div class="stage-head rise"><div><div class="badge">STAGE ${s.no} ・ ${/分鐘/.test(s.time) ? '約 ' : ''}${s.time}</div><h1 class="serif">${s.name}</h1></div><div class="muted" style="max-width:520px">${sub}</div></div>
     <div class="tabs" id="tabs">${tabs.map((t, i) => `<button data-i="${i}">${t.name}</button>`).join('')}</div><div id="tabbody"></div>`;
   const open = i => {
     CLEAN.forEach(f => { try { f(); } catch (e) { } }); CLEAN = [];
@@ -198,10 +198,10 @@ VIEWS.home = app => {
     <h1 class="serif">麻將速成道場</h1>
     <p>從「這張是什麼牌」到「這手幾台、該收多少錢」，七個關卡邊玩邊學。每個動作都有音效與語音，眼睛、耳朵一起記，下次上桌秒懂、還能贏錢。</p>
     <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px"><button class="btn pri" id="start" style="font-size:18px;padding:14px 28px">開始闖關</button><button class="btn" id="jump">直接實戰</button></div>
-    <p class="note" style="margin-top:16px">第一次點擊後才會出聲（瀏覽器規定）。右上角可開關音效、語音、背景音樂。</p></section>
+    <p class="note" style="margin-top:16px">第一次點擊畫面後，背景音樂與音效就會開始（瀏覽器規定）。右上角可開關音效、語音、音樂。</p></section>
   <div style="display:flex;gap:12px;flex-wrap:wrap;margin:18px 0"><div class="stat"><b>Lv.${lvlOf(S.xp)}</b><span>${TITLES[Math.min(lvlOf(S.xp) - 1, 7)]}</span></div><div class="stat"><b>${S.xp}</b><span>總經驗值</span></div><div class="stat"><b>${done}/7</b><span>關卡進度</span></div><div class="stat"><b>${S.st.wins}</b><span>實戰勝場</span></div><div class="stat"><b>${S.st.best}</b><span>最高連擊</span></div></div>
   <h2 class="sec serif">闖關地圖</h2>
-  <div class="grid g3">${STAGES.map(s => `<div class="card stage-card rise" data-go="${s.id}"><div class="no">${s.no}</div><h3 class="serif">${s.name}</h3><div class="muted" style="font-size:14px;min-height:44px">${s.desc}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="stars">${[1, 2, 3].map(k => k <= stageStars(s) ? '<b>★</b>' : '★').join('')}</span><span class="pill">${s.time}</span></div></div>`).join('')}</div>
+  <div class="grid g3">${STAGES.map(s => `<div class="card stage-card rise" data-go="${s.id}"><div class="no">${s.no}</div><h3 class="serif">${s.name}</h3><div class="muted" style="font-size:14px;min-height:44px">${s.desc}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="gold" style="font-weight:800">評價 ${stageStars(s)} / 3</span><span class="pill">${s.time}</span></div></div>`).join('')}</div>
   <h2 class="sec serif">先知道的 3 件事</h2>
   <div class="grid g3"><div class="card"><b class="gold">① 打的是 16 張</b><p class="muted">台灣麻將每人 16 張，摸到第 17 張後胡牌：<b class="k">5 組 + 1 對</b>。</p></div><div class="card"><b class="gold">② 贏錢看「台」</b><p class="muted">牌越漂亮台數越多：門清自摸 3 台起跳，清一色 8 台，大三元 8 台…</p></div><div class="card"><b class="gold">③ 規則因地而異</b><p class="muted">本站用最常見的規則。上桌前跟牌友確認：底/台、有沒有連莊、詐胡罰什麼。</p></div></div>`;
   $('#start', app).onclick = () => { AU.init(); AU.shuffle(); go('s1'); };
@@ -216,8 +216,8 @@ function boot() {
   $('.logo').onclick = () => go('home');
   const tg = (id, key, fn) => { const b = $(id); b.onclick = () => { AU.init(); AU[key] = !AU[key]; b.classList.toggle('off', !AU[key]); if (fn) fn(); AU.click(); }; };
   tg('#bSfx', 'sfxOn'); tg('#bVoice', 'voiceOn'); tg('#bMusic', 'musicOn', () => AU.musicOn ? AU.musicStart() : AU.musicStop());
-  $('#bMusic').classList.add('off');
-  document.body.addEventListener('pointerdown', () => AU.init(), { once: true });
+  const kick = () => { AU.init(); if (AU.musicOn) AU.musicStart(); };
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, kick, { once: true }));
   FX.init(); addEventListener('hashchange', route);
   if (window.speechSynthesis) speechSynthesis.getVoices();
   route();
